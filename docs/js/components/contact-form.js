@@ -76,6 +76,7 @@ export function initContactForm() {
           replyto: email,
           message,
           botcheck: "",
+          "cf-turnstile-response": window.turnstile.getResponse(widgetId),
         }),
       });
 
@@ -108,7 +109,8 @@ export function initContactForm() {
     mounted = true;
     widgetId = window.turnstile.render(widgetHost, {
       sitekey: TURNSTILE.siteKey,
-      theme: "auto",
+      theme: "dark",
+      size: "flexible",
       callback: () => setSubmitEnabled(true),
       "error-callback": () => {
         setSubmitEnabled(false);

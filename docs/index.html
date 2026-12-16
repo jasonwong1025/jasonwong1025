@@ -1,350 +1,441 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0B0A1A" />
-
-    <title>Wong Jia Sen — Software Engineer · Player One</title>
-    <meta name="description" content="Wong Jia Sen — software engineer in Kuala Lumpur. Full-stack web, mobile, and AI software, presented as a playable retro arcade. Software Engineering at APU." />
-    <meta name="author" content="Wong Jia Sen" />
-    <meta name="robots" content="index, follow" />
-    <link rel="icon" href="pic_pixel.jpeg" type="image/jpeg" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070e1c" />
+    <title>Wong Jia Sen — Full-stack developer in Kuala Lumpur</title>
+    <meta
+      name="description"
+      content="I’m Wong Jia Sen, a developer based in Kuala Lumpur. Explore my work in web, mobile and the software that runs a factory floor."
+    />
+    <meta property="og:title" content="Wong Jia Sen — Full-stack developer" />
+    <meta
+      property="og:description"
+      content="A clockwork portfolio from Kuala Lumpur. Explore software projects, experience and contact details."
+    />
+    <meta property="og:image" content="https://jasonwong.top/media/social.jpg" />
+    <meta
+      property="og:image:alt"
+      content="A brass hourglass with Earth orbiting above the Kuala Lumpur skyline."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Wong Jia Sen — Software Engineer · Player One" />
-    <meta property="og:description" content="Full-stack, mobile, and AI software — a playable retro-arcade portfolio. Kuala Lumpur." />
-    <meta property="og:image" content="pic_pixel.jpeg" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://challenges.cloudflare.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/arcade.css?v=12" />
-    <script>
-      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-      scrollTo(0, 0);
-    </script>
-    <style>
-      /* Before arcade.css — keep hero hidden until cabinet intro completes */
-      body.js-intro:not(.is-entered) .title { visibility: hidden; margin-top: -100svh; position: relative; z-index: 0; }
-      body.js-intro.is-entered .title { z-index: 2; }
-      body.js-intro.is-entered .intro { visibility: hidden !important; opacity: 0 !important; pointer-events: none; }
-      body.js-intro .nav { visibility: hidden; opacity: 0; }
-      body.boot-lock { overflow: hidden; height: 100vh; }
-    </style>
+    <meta property="og:url" content="https://jasonwong.top/" />
+    <link rel="icon" href="media/seal.svg" />
+    <link rel="preload" href="media/sky/carina.webp" as="image" />
+    <link
+      rel="preload"
+      href="media/fonts/cormorant-garamond-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="modulepreload" href="bundle/orrery.js" />
+    <link rel="stylesheet" href="css/portfolio.css" />
+    <script type="module" src="bundle/main.js"></script>
   </head>
-
-  <body class="js-intro boot-lock">
-    <canvas class="stars" data-stars aria-hidden="true"></canvas>
-    <div class="crt" aria-hidden="true"></div>
-    <div class="scanline" aria-hidden="true"></div>
-    <div class="fx" data-fx aria-hidden="true"></div>
-
-    <!-- ░ BOOT ░ -->
-    <div class="boot" data-boot aria-hidden="true">
-      <div class="boot__box">
-        <p class="boot__brand" data-boot-brand>WJS</p>
-        <p class="boot__log" data-boot-log>booting cartridge…</p>
-        <div class="boot__bar"><span data-boot-fill></span></div>
-        <p class="boot__press" data-boot-press>INSERT COIN</p>
-      </div>
-    </div>
-
-    <!-- ░ NAV ░ -->
-    <header class="nav" data-nav>
-      <button class="brand" data-brand type="button" aria-label="Restart — back to top">
-        <span class="brand__txt">WJS</span><span class="brand__caret">▮</span>
-      </button>
-      <nav class="menu" data-menu aria-label="Zones">
-        <a href="#start" data-nav-link>Start</a>
-        <a href="#character" data-nav-link>Character</a>
-        <a href="#loadout" data-nav-link>Loadout</a>
-        <a href="#shipped" data-nav-link>Shipped</a>
-        <a href="#campaign" data-nav-link>Campaign</a>
-        <a href="#arcade" data-nav-link>Arcade</a>
-        <a href="#contact" data-nav-link>Contact</a>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="star" viewBox="0 0 32 32">
+        <path
+          fill="currentColor"
+          d="M16 0l1.56 11.57L24 8l-3.57 6.44L32 16l-11.57 1.56L24 24l-6.44-3.57L16 32l-1.56-11.57L8 24l3.57-6.44L0 16l11.57-1.56L8 8l6.44 3.57z"
+        />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M4 20L20 4M4 4h16v16" stroke="currentColor" stroke-width="1.6" fill="none" />
+      </symbol>
+      <symbol id="down" viewBox="0 0 24 24">
+        <path d="M12 1v21M4 14l8 8 8-8" stroke="currentColor" stroke-width="1.35" fill="none" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#work">Skip to selected work</a>
+    <header class="header">
+      <a href="#home" class="wordmark" aria-label="Wong Jia Sen, home"
+        ><img width="74" height="50" src="media/seal.svg" alt=""
+      /></a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#skills">Skills</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
       </nav>
-      <div class="hud">
-        <span class="coins" data-coins-wrap aria-live="polite"><span class="coins__icon" data-icon="coin"></span><span class="coins__n" data-coins>0</span></span>
-        <button class="burger" data-burger type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
-      </div>
+      <button type="button" class="sound" aria-pressed="false" aria-label="Sound">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span>Sound <span id="sound-state">off</span></span>
+      </button>
+      <div class="reading-line" aria-hidden="true"></div>
     </header>
-
     <main>
-      <!-- ░ INTRO — arcade cabinet entrance, scroll to walk up and enter the screen ░ -->
-      <section class="intro" id="intro" data-intro>
-        <div class="intro__bg" aria-hidden="true"></div>
-        <div class="intro__vignette" aria-hidden="true"></div>
-        <div class="intro__motes" data-intro-motes aria-hidden="true"></div>
+      <section class="journey" id="home" aria-label="Introduction">
+        <div class="scene">
+          <div class="sky"></div>
+          <div class="firmament" aria-hidden="true"><canvas id="chart"></canvas></div>
+          <div class="identity">
+            <p class="kicker">
+              <svg aria-hidden="true"><use href="#star" /></svg><span></span>Full-stack developer
+            </p>
+            <h1><span>Wong</span> <em>Jia Sen</em></h1>
+            <p class="location">Based in Kuala Lumpur, Malaysia</p>
+            <a class="explore" href="#work"
+              ><span class="circle"
+                ><svg aria-hidden="true"><use href="#down" /></svg></span
+              >Explore work</a
+            >
+          </div>
+          <div class="apparatus">
+            <canvas id="instrument" aria-hidden="true"></canvas>
+            <button
+              class="turn"
+              type="button"
+              aria-label="Flip the hourglass. Use the left and right arrow keys to rotate."
+            ></button>
+          </div>
+          <div class="deck">
+            <div class="local">
+              <span class="sun" aria-hidden="true"></span>Kuala Lumpur <time id="kl"></time>
+            </div>
+            <div class="guidance">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 46 26"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.3"
+              >
+                <path d="M30 19c8-1 13-4 13-7 0-4-9-7-20-7S3 8 3 12c0 3 6 6 15 7m-4-5 5 5-6 4" />
+                <path d="M23 0v22" opacity=".45" stroke-dasharray="2 3" />
+              </svg>
+              <span>Drag to rotate</span><i></i
+              ><button class="flip" type="button">
+                <span class="mouse-hint">Click</span><span class="tap-hint">Tap</span> to flip
+              </button>
+            </div>
+            <button class="motion" type="button" aria-label="Pause motion" title="Pause motion">
+              <i></i>
+            </button>
+          </div>
+          <div class="warp" aria-hidden="true"></div>
+          <div class="warp flash" aria-hidden="true"></div>
+        </div>
+      </section>
 
-        <div class="intro__cab" data-intro-tilt>
-          <img class="intro__cabimg" src="arcade_machine.png" alt="" width="1024" height="1536" aria-hidden="true" />
-          <div class="intro__screen">
-            <span class="intro__glow" aria-hidden="true"></span>
-            <div class="intro__preview">
-              <p class="intro__preview-eyebrow">Player One · Kuala Lumpur</p>
-              <p class="intro__preview-name">WONG<br /><span>JIA SEN</span></p>
-              <p class="intro__preview-role">Software Engineer · Full-Stack Developer</p>
+      <section class="work" id="work">
+        <div class="section-head">
+          <h2>Selected <em>work</em></h2>
+          <a class="out" href="https://github.com/jasonwong1025" target="_blank" rel="noopener"
+            >All repositories <svg aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </div>
+
+        <div class="showcase">
+          <article class="project" id="gammashield" aria-labelledby="gammashield-title">
+            <div class="art">
+              <button
+                type="button"
+                class="preview"
+                data-image="gammashield"
+                aria-label="Enlarge GammaShield screenshot"
+                aria-haspopup="dialog"
+              >
+                <img
+                  src="media/work/gammashield.webp"
+                  width="1536"
+                  height="960"
+                  alt="GammaShield options terminal"
+                  loading="lazy"
+                />
+              </button>
+            </div>
+            <div class="story">
+              <p class="kicker">
+                <svg aria-hidden="true"><use href="#star" /></svg>MUBA Hackathon 2026
+              </p>
+              <h3 id="gammashield-title">GammaShield</h3>
+              <p>
+                I led the technical work on a four-person team and built a dashboard that shows how a move
+                in Bitcoin could affect an options position. Traders can inspect that risk before
+                reviewing a trade in their wallet.
+              </p>
+              <p>Second runner-up in the AI × Options track.</p>
+              <p class="stack">Next.js, TypeScript, React, Base</p>
+              <div class="links">
+                <a class="out" href="https://gamma-shield.vercel.app/" target="_blank" rel="noopener"
+                  >View demo <svg aria-hidden="true"><use href="#arrow" /></svg
+                ></a>
+                <a
+                  class="out"
+                  href="https://github.com/jasonwong1025/GammaShield"
+                  target="_blank"
+                  rel="noopener"
+                  >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
+                ></a>
+              </div>
+            </div>
+          </article>
+          <article class="project" id="quora-chat" aria-labelledby="quora-chat-title">
+            <div class="art">
+              <button
+                type="button"
+                class="preview"
+                data-image="quora-chat"
+                aria-label="Enlarge Quora Chat screenshot"
+                aria-haspopup="dialog"
+              >
+                <img
+                  src="media/work/quora-chat.webp"
+                  width="1728"
+                  height="972"
+                  alt="Quora Chat demo showing the customer’s WhatsApp conversation alongside the firm’s quotation inbox"
+                  loading="lazy"
+                />
+              </button>
+            </div>
+            <div class="story">
+              <p class="kicker">
+                <svg aria-hidden="true"><use href="#star" /></svg>SDC Hackathon 2026
+              </p>
+              <h3 id="quora-chat-title">Quora Chat</h3>
+              <p>
+                How much would an audit cost? In our WhatsApp demo, Quora Chat asks the business owner
+                about revenue and transaction volume, then uses the firm’s pricing rules to draft a quote
+                for staff approval.
+              </p>
+              <p>I was tech lead on the five-person APU team that built this multilingual assistant.</p>
+              <p class="stack">TanStack Start, TypeScript, Hono, PostgreSQL</p>
+              <div class="links">
+                <a class="out" href="https://youtu.be/V8LL5Kc8StU" target="_blank" rel="noopener"
+                  >Watch demo <svg aria-hidden="true"><use href="#arrow" /></svg
+                ></a>
+                <a
+                  class="out"
+                  href="https://github.com/jasonwong1025/quora-chat"
+                  target="_blank"
+                  rel="noopener"
+                  >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
+                ></a>
+              </div>
+            </div>
+          </article>
+          <div class="gallery">
+            <div class="display">
+              <canvas aria-hidden="true" class="work-dial"></canvas>
+              <div class="mount"><div class="plates"></div></div>
+            </div>
+            <div class="picker" role="group" aria-label="Featured projects">
+              <a href="#gammashield" aria-label="Show GammaShield">01</a>
+              <span aria-hidden="true"
+                ><i
+                  ><svg aria-hidden="true"><use href="#star" /></svg></i
+              ></span>
+              <a href="#quora-chat" aria-label="Show Quora Chat">02</a>
             </div>
           </div>
         </div>
-        <button class="intro__hint" type="button" data-intro-hint data-blip>SCROLL TO ENTER <span class="intro__chev" aria-hidden="true">▾</span></button>
+        <div class="index">
+          <details>
+            <summary><span>Print &amp; signage</span><small>Production software</small></summary>
+            <div class="detail">
+              <p>
+                At three warehouses and one office, a print job moves through twelve states. I designed
+                and built the system that keeps those handoffs in sync. A worker scans the barcode on an
+                item and the next team sees it on their board immediately. Every handoff leaves an audit
+                trail.
+              </p>
+              <aside>
+                System architect &amp; full-stack developer<br />Laravel, MySQL, React, WebSockets<br />Confidential
+                client project
+              </aside>
+            </div>
+          </details>
+          <details>
+            <summary><span>NextGen Fitness</span><small>Mobile capstone</small></summary>
+            <div class="detail">
+              <p>
+                For my diploma capstone, my team built a fitness app that can scan a meal, suggest a
+                workout, and help you find nearby grocery shops. I worked across the Flutter app and Flask
+                backend, including the recommendation tools and SQLite storage.
+              </p>
+              <aside>
+                Flutter, Flask, Gemini, Google Maps<br /><a
+                  class="out"
+                  href="https://github.com/jasonwong1025/capstone"
+                  target="_blank"
+                  rel="noopener"
+                  >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
+                ></a>
+              </aside>
+            </div>
+          </details>
+        </div>
       </section>
 
-      <!-- ░ START — TITLE SCREEN ░ -->
-      <section class="title" id="start" data-section="Start" data-zone="Title screen">
-        <div class="title__bg" data-hero-bg aria-hidden="true">
-          <canvas class="title__bg-canvas" data-hero-canvas></canvas>
+      <section class="skills" id="skills" aria-labelledby="skills-title">
+        <div class="section-head">
+          <h2 id="skills-title">Technical <em>skills</em></h2>
         </div>
-
-        <div class="title__stage">
-          <p class="title__eyebrow" data-t-item>Player One · Kuala Lumpur</p>
-          <h1 class="title__name" data-name aria-label="Wong Jia Sen">
-            <span class="title__name-row" data-name-row>WONG</span>
-            <span class="title__name-row title__name-row--gold" data-name-row>JIA SEN</span>
-          </h1>
-          <p class="title__role" data-t-item>SOFTWARE ENGINEER · FULL-STACK DEVELOPER</p>
-          <p class="title__typed" data-t-item>&gt; <span data-typed></span><span class="cur">▮</span></p>
-
-          <button class="press" data-press type="button" data-blip>▶ PRESS START</button>
-          <p class="title__meta" data-t-item>
-            <span>HI-SCORE <b data-hiscore>000000</b></span><span class="title__meta-sep">·</span>
-            <span>1UP</span><span class="title__meta-sep">·</span><span>© 2026 WJS</span>
-          </p>
-          <p class="title__hint" data-t-item data-hint>tip: try the arrow keys… ↑ ↑ ↓ ↓</p>
-        </div>
-
-        <!-- flip character card -->
-        <div class="pcard" data-pcard data-t-item>
-          <button class="pcard__flip" data-pcard-flip type="button" aria-label="Flip character card" data-blip>
-            <div class="pcard__inner">
-              <div class="pcard__face pcard__front">
-                <div class="pcard__screen">
-                  <img src="pic_pixel.jpeg" alt="Pixel-art avatar of Wong Jia Sen coding" class="pcard__img" width="1024" height="1024" />
-                  <span class="pcard__rec"><i></i>REC</span>
-                  <span class="pcard__scan"></span>
-                </div>
-                <div class="pcard__label"><span>PLAYER 1</span><span class="pcard__lv">LV.05</span></div>
-                <p class="pcard__hint">click to flip ⟳</p>
-              </div>
-              <div class="pcard__face pcard__back">
-                <p class="pcard__back-h">STATS</p>
-                <dl class="pcard__stats" data-card-stats></dl>
-                <p class="pcard__hint">click to flip ⟳</p>
-              </div>
+        <div class="skill-atlas">
+          <figure>
+            <div class="astrolabe">
+              <canvas id="skill-model" aria-hidden="true"></canvas>
+              <button
+                type="button"
+                class="orient"
+                aria-label="Choose the next skill. Drag or use arrow keys to rotate the sphere."
+              ></button>
             </div>
+            <figcaption aria-live="polite" aria-atomic="true">
+              <svg aria-hidden="true"><use href="#star" /></svg
+              ><span>I used React and TypeScript to visualise live options data in GammaShield.</span>
+            </figcaption>
+          </figure>
+          <div class="disciplines" role="group" aria-label="Explore a technical skill">
+            <button
+              class="discipline"
+              type="button"
+              aria-pressed="true"
+              data-example="I used React and TypeScript to visualise live options data in GammaShield."
+            >
+              <svg aria-hidden="true"><use href="#star" /></svg><span>Web development</span
+              ><small>React, Next.js, TypeScript, JavaScript, HTML, CSS, Tailwind CSS</small>
+            </button>
+            <button
+              class="discipline"
+              type="button"
+              aria-pressed="false"
+              data-example="A barcode scan sends a live update to the next production team’s board."
+            >
+              <svg aria-hidden="true"><use href="#star" /></svg><span>Backend systems</span
+              ><small>Laravel, PHP, Node.js, Hono, Python, Flask, WebSockets</small>
+            </button>
+            <button
+              class="discipline"
+              type="button"
+              aria-pressed="false"
+              data-example="I shipped a document scanner on iOS and Android with React Native and Expo."
+            >
+              <svg aria-hidden="true"><use href="#star" /></svg><span>Mobile apps</span
+              ><small>React Native, Expo, Flutter, Dart</small>
+            </button>
+            <button
+              class="discipline"
+              type="button"
+              aria-pressed="false"
+              data-example="Quora Chat uses PostgreSQL to track each quote from enquiry to handover."
+            >
+              <svg aria-hidden="true"><use href="#star" /></svg><span>Data &amp; storage</span
+              ><small>MySQL, PostgreSQL, SQLite, Firebase, Redis</small>
+            </button>
+            <button
+              class="discipline"
+              type="button"
+              aria-pressed="false"
+              data-example="I deployed the print system used across three warehouses and one office."
+            >
+              <svg aria-hidden="true"><use href="#star" /></svg><span>Infrastructure</span
+              ><small>Linux, Docker, Nginx, Git, CI/CD</small>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="about" id="about">
+        <div class="section-head">
+          <h2>About <em>me</em></h2>
+          <a class="out" href="resume.html"
+            >View résumé <svg aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <div class="profile">
+          <div class="intro">
+            <p>
+              I’m Jia Sen. I study software engineering at Asia Pacific University and build web and
+              mobile software at CodeSpace in Kuala Lumpur.
+            </p>
+            <p>
+              One small decision changed how the print team works. On the warehouse floor, a barcode scan
+              is enough to move a job forward.
+            </p>
+            <div class="city">
+              <canvas id="city-model" aria-hidden="true"></canvas>
+              <button type="button" class="spin" aria-label="Turn the skyline. Drag or use arrow keys.">
+                <span>Turn the skyline</span>
+              </button>
+            </div>
+          </div>
+          <div class="history">
+            <span class="history-thread" aria-hidden="true"><i></i></span>
+            <div>
+              <small>Oct 2025 — Present</small>
+              <h3>CodeSpace AI Technology</h3>
+              <p>
+                Full-stack developer. I built production and logistics tools and shipped a React Native
+                document scanner on iOS and Android.
+              </p>
+            </div>
+            <div>
+              <small>Sep — Oct 2025</small>
+              <h3>CodeSpace Solutions</h3>
+              <p>
+                Software engineering intern. I developed client sites with Laravel and React and
+                maintained WordPress stores.
+              </p>
+            </div>
+            <div>
+              <small>Feb 2026 — Present</small>
+              <h3>Asia Pacific University</h3>
+              <p>
+                BSc (Hons) Software Engineering, current CGPA 3.82. I completed my ICT diploma at APU in
+                2025.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="contact" id="contact">
+        <div class="contact-inner">
+          <svg class="contact-star" aria-hidden="true"><use href="#star" /></svg>
+          <h2>Get in <em>touch</em></h2>
+          <p>I’m looking for a software engineering internship for my degree.</p>
+          <div class="email">
+            <a href="mailto:jiasen27826@gmail.com">jiasen27826@gmail.com</a
+            ><button class="copy" type="button">Copy</button>
+          </div>
+          <button class="write out" type="button">
+            Write a message <svg aria-hidden="true"><use href="#arrow" /></svg>
           </button>
         </div>
+        <footer>
+          <span>© 2026 Wong Jia Sen</span>
+          <div class="links">
+            <a class="out" href="https://github.com/jasonwong1025" target="_blank" rel="noopener"
+              >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+            <a class="out" href="https://www.linkedin.com/in/wong-jia-sen/" target="_blank" rel="noopener"
+              >LinkedIn <svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </div>
+          <a class="top" href="#home"
+            >Back to top <svg aria-hidden="true"><use href="#down" /></svg
+          ></a>
+        </footer>
       </section>
-
-      <!-- status ticker -->
-      <div class="ticker" data-ticker aria-hidden="true">
-        <div class="ticker__track" data-ticker-track></div>
-      </div>
-
-      <!-- ░ CHARACTER — about ░ -->
-      <section class="sec char-sec" id="character" data-section="Character" data-zone="Character">
-        <h2 class="sec__title" data-title><span class="sec__lvl">LEVEL 1</span>Character</h2>
-        <p class="sec__sub" data-reveal>Who's behind the joystick — hover a stat row for the full readout.</p>
-
-        <div class="about" data-dossier>
-          <aside class="about__side" data-reveal>
-            <div class="about__card">
-              <div class="about__avatar">
-                <img src="pic_pixel.jpeg" alt="Pixel-art avatar of Wong Jia Sen" width="1024" height="1024" loading="lazy" decoding="async" />
-                <span class="about__scan" aria-hidden="true"></span>
-              </div>
-              <h3 class="about__name">Wong Jia Sen</h3>
-              <p class="about__role">Software Engineer · Full-Stack</p>
-              <span class="about__badge">◆ Available for work</span>
-              <div class="about__xp" aria-hidden="true"><span style="--pct:78%"></span></div>
-              <p class="about__lv">LV.<b>05</b> · Year 2</p>
-              <nav class="about__links" data-char-links aria-label="Email, GitHub, and LinkedIn"></nav>
-            </div>
-          </aside>
-
-          <div class="about__main">
-            <div class="about__facts-wrap" data-reveal>
-              <div class="about__facts" data-char-slots role="list"></div>
-              <p class="about__readout" data-char-readout aria-live="polite"></p>
-            </div>
-
-            <article class="about__bio" data-reveal>
-              <h4 class="about__lbl"><span class="about__lbl-ic" data-icon="terminal" aria-hidden="true"></span>Bio</h4>
-              <p class="about__text" data-char-hook></p>
-              <ul class="about__tags" data-char-traits></ul>
-            </article>
-
-            <div class="about__cols">
-              <div class="about__edu" data-reveal>
-                <h4 class="about__lbl"><span class="about__lbl-ic" data-icon="cap" aria-hidden="true"></span>Education</h4>
-                <div data-char-edu></div>
-              </div>
-              <div class="about__langs" data-reveal>
-                <h4 class="about__lbl"><span class="about__lbl-ic" data-icon="globe" aria-hidden="true"></span>Languages</h4>
-                <div class="about__lang-list" data-langs></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ░ LOADOUT — skill tree ░ -->
-      <section class="sec loadout" id="loadout" data-section="Loadout" data-zone="Loadout">
-        <h2 class="sec__title" data-title><span class="sec__lvl">LEVEL 2</span>Loadout</h2>
-        <p class="sec__sub" data-reveal>Tech stack in motion — pick a category to inspect the full loadout.</p>
-        <div class="kit" data-kit data-reveal>
-          <div class="kit__arena panel" data-kit-arena>
-            <div class="panel__bar" data-bar="skills.load"></div>
-            <div class="kit__stage">
-              <div class="kit__char">
-                <img class="kit__juggler" src="char-skills.png" alt="Pixel character juggling framework and language logos" width="512" height="640" decoding="async" />
-              </div>
-              <p class="kit__combo" data-kit-combo aria-live="polite"></p>
-              <p class="kit__stage-hint" data-kit-hint>Select a category</p>
-            </div>
-          </div>
-          <div class="kit__inv">
-            <div class="kit__tabs" data-kit-tabs role="tablist" aria-label="Skill categories"></div>
-            <div class="kit__panel" data-kit-panel role="tabpanel"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ░ SHIPPED — project builds ░ -->
-      <section class="sec ships" id="shipped" data-section="Shipped" data-zone="Ship log">
-        <h2 class="sec__title" data-title><span class="sec__lvl">LEVEL 3</span>Ship log</h2>
-        <p class="sec__sub" data-reveal>Builds shipped in public — start to finish.</p>
-        <div class="ship-list" data-reveal data-ships></div>
-        <button class="ship-more" type="button" data-ships-toggle aria-expanded="false">
-          <span data-ships-toggle-label>Show more</span><span class="ship-more__chev" aria-hidden="true">▾</span>
-        </button>
-      </section>
-
-      <!-- ░ CAMPAIGN ░ -->
-      <section class="sec" id="campaign" data-section="Campaign" data-zone="Campaign">
-        <h2 class="sec__title" data-title><span class="sec__lvl">LEVEL 4</span>Campaign log</h2>
-        <p class="sec__sub" data-reveal>Industry roles and academic milestones — each entry is a cleared stage from the run so far.</p>
-        <div class="campaign__tracks" data-reveal>
-          <div class="campaign__track campaign__track--work">
-            <header class="campaign__track-head">
-              <span class="campaign__track-ic" data-icon="sword" aria-hidden="true"></span>
-              <h3 class="campaign__track-title">Work experience</h3>
-            </header>
-            <div class="chrono" data-chrono-work></div>
-          </div>
-          <div class="campaign__track campaign__track--edu">
-            <header class="campaign__track-head">
-              <span class="campaign__track-ic" data-icon="cap" aria-hidden="true"></span>
-              <h3 class="campaign__track-title">Education</h3>
-            </header>
-            <div class="chrono" data-chrono-edu></div>
-          </div>
-        </div>
-        <p class="lbl campaign__ach-lbl" data-reveal><span class="lbl__i" data-icon="trophy"></span>Achievements unlocked</p>
-        <div class="ach" data-achievements></div>
-      </section>
-
-      <!-- ░ ARCADE — mini games ░ -->
-      <section class="sec arcade" id="arcade" data-section="Arcade" data-zone="Arcade">
-        <h2 class="sec__title" data-title><span class="sec__lvl">BONUS</span>Arcade</h2>
-        <p class="sec__sub" data-reveal>Two playable machines. Win coins — they tally up top. No account, just fun.</p>
-
-        <div class="cabs">
-          <!-- Bug Hunt -->
-          <div class="cab" data-reveal>
-            <div class="cab__head"><span class="cab__ico" data-icon="bug"></span><h3 class="cab__name">Bug Hunt</h3><span class="cab__best">BEST <b data-best="bughunt">0</b></span></div>
-            <div class="cab__screen" data-bughunt>
-              <div class="bh__hud"><span>SCORE <b data-bh-score>0</b></span><span>TIME <b data-bh-time>30</b></span></div>
-              <div class="bh__grid" data-bh-grid></div>
-              <button class="bh__start btn btn--gold" data-bh-start type="button" data-blip>▶ Start</button>
-              <p class="bh__msg" data-bh-msg></p>
-            </div>
-            <p class="cab__how">Squash bugs before the timer runs out. Each bug = 10 pts &amp; a coin.</p>
-          </div>
-
-          <!-- Debug Memory -->
-          <div class="cab" data-reveal>
-            <div class="cab__head"><span class="cab__ico" data-icon="chip"></span><h3 class="cab__name">Debug Memory</h3><span class="cab__best">BEST <b data-best="memory">—</b></span></div>
-            <div class="cab__screen" data-memory>
-              <div class="mem__hud"><span>MOVES <b data-mem-moves>0</b></span><span>PAIRS <b data-mem-pairs>0</b>/6</span></div>
-              <div class="mem__grid" data-mem-grid></div>
-              <button class="mem__start btn btn--cyan" data-mem-start type="button" data-blip>▶ New game</button>
-              <p class="mem__msg" data-mem-msg></p>
-            </div>
-            <p class="cab__how">Flip the chips, match the pairs. Fewer moves = more coins.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ░ CONTACT ░ -->
-      <section class="sec" id="contact" data-section="Contact" data-zone="Insert coin">
-        <h2 class="sec__title" data-title><span class="sec__lvl">FINAL</span>Insert coin</h2>
-        <p class="sec__sub" data-reveal>New quest? Collaboration, freelance, or open-source — send a message.</p>
-
-        <div class="contact__scene" data-contact-scene data-reveal>
-          <aside class="contact__wingman" aria-label="Contact mascot">
-            <div class="contact__booth panel">
-              <div class="panel__bar" data-bar="incoming.mail"></div>
-              <div class="contact__booth-pad">
-                <p class="contact__booth-kicker">Mail terminal</p>
-                <ul class="contact__booth-feed" aria-label="Inbox status">
-                  <li><span class="contact__booth-tag">STATUS</span><span>Online · accepting quests</span></li>
-                  <li><span class="contact__booth-tag">REPLY</span><span>Usually within 24 hours</span></li>
-                  <li><span class="contact__booth-tag">BASE</span><span>Kuala Lumpur, MY</span></li>
-                </ul>
-                <p class="contact__booth-prompt" data-contact-prompt aria-live="polite">Awaiting transmission…</p>
-              </div>
-            </div>
-            <div class="contact__desk">
-              <div class="contact__desk-surface" aria-hidden="true"></div>
-              <div class="contact__desk-edge" aria-hidden="true"></div>
-              <div class="contact__mascot-wrap">
-                <span class="contact__mascot-bubble" data-contact-bubble aria-hidden="true">Got mail?</span>
-                <button class="contact__mascot" type="button" data-contact-mascot data-blip aria-label="Tap the envelope to write a message">
-                  <span class="contact__mascot-shadow" aria-hidden="true"></span>
-                  <img class="contact__mascot-img" src="char-hold-envelope.png" alt="" width="512" height="512" decoding="async" />
-                </button>
-              </div>
-              <p class="contact__mascot-hint">Tap the envelope</p>
-            </div>
-          </aside>
-
-          <div class="contact contact__panels">
-            <div class="panel contact__links">
-              <div class="panel__bar" data-bar="connect.sh"></div>
-              <div class="chan" data-contact-links></div>
-            </div>
-
-            <form class="panel form" data-contact-form novalidate>
-              <div class="panel__bar" data-bar="message.txt"></div>
-              <div class="form__pad">
-                <label class="field"><span>Player name</span><input name="name" type="text" required autocomplete="name" /></label>
-                <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
-                <label class="field"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
-                <div class="form__turnstile" data-turnstile aria-label="Security verification"></div>
-                <button class="btn btn--gold btn--block" type="submit" data-contact-submit disabled aria-disabled="true" data-blip>▶ Send message</button>
-                <p class="form__note" data-form-status role="status">Protected by Cloudflare Turnstile — clear the check, then send. Lands in my inbox.</p>
-              </div>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      <footer class="foot">
-        <p>© 2026 WONG JIA SEN</p>
-        <p class="foot__mid">BUILT IN KUALA LUMPUR — GLAD YOU'RE HERE</p>
-        <button class="foot__top" data-scroll-top type="button" data-blip>▲ RESTART</button>
-      </footer>
     </main>
-
-    <!-- zone map (scroll-linked) -->
-    <div class="zone-hud" data-zone-hud hidden aria-live="polite"></div>
-    <aside class="zmap" data-zmap aria-hidden="true"></aside>
-
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-    <script type="module" src="js/arcade.js?v=5"></script>
+    <dialog id="lightbox" aria-label="Project screenshots">
+      <button class="close" type="button" aria-label="Close screenshots">Close</button>
+      <div></div>
+    </dialog>
+    <dialog id="compose" aria-label="Write a message">
+      <button class="close" type="button">Close</button>
+      <form data-contact-form>
+        <h2>Write to <em>me</em></h2>
+        <label>Name<input required name="name" autocomplete="name" /></label>
+        <label>Email<input required name="email" type="email" autocomplete="email" /></label>
+        <label>Message<textarea required name="message" rows="3"></textarea></label>
+        <div data-turnstile></div>
+        <p role="status" data-turnstile-status></p>
+        <button class="out" data-contact-submit type="submit" disabled>Send message</button>
+      </form>
+    </dialog>
   </body>
 </html>

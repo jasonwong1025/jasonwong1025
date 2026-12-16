@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wong Jia Sen — Résumé</title>
+    <meta name="theme-color" content="#070e1c" />
+    <link rel="icon" href="media/seal.svg" />
+    <link rel="stylesheet" href="css/portfolio.css" />
+    <style>
+      body {
+        padding: 3rem 6vw 5rem;
+        margin: auto;
+        max-width: 1070px;
+      }
+      header,
+      header a,
+      header button,
+      .row,
+      .addresses {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        margin-bottom: 3rem;
+      }
+      header a,
+      header button,
+      .addresses a {
+        font-size: 14px;
+      }
+      button,
+      a {
+        color: var(--gold);
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+      }
+      .addresses {
+        gap: 8px 20px;
+        margin-top: 0.5rem;
+      }
+      h1 {
+        font-size: clamp(48px, 8.7vw, 100px);
+        margin: 0 0 0.25em;
+        line-height: 1.1;
+      }
+      h2 {
+        font-size: clamp(32px, 4.5vw, 46px);
+        line-height: 1.05;
+        margin: 1em 0 0.55em;
+        padding-bottom: 0.3em;
+        color: var(--gold);
+        letter-spacing: -0.04em;
+        border-bottom: 1px solid var(--line);
+      }
+      h3 {
+        font:
+          700 1.1em/1.4 Manrope,
+          sans-serif;
+      }
+      section p,
+      small {
+        color: var(--soft);
+      }
+      section p {
+        margin: 0.4em 0 1.3em;
+        max-width: 85ch;
+      }
+      .row {
+        gap: 3px;
+        align-items: baseline;
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 14mm;
+        }
+        :root {
+          --gold: #594122;
+          --line: #958c7c;
+          --soft: #3d3d3d;
+          background: white;
+          color: black;
+          font-size: 10pt;
+          line-height: 1.4;
+        }
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        header {
+          display: none;
+        }
+        h1 {
+          font-size: 36pt;
+          line-height: 1;
+        }
+        h2 {
+          font-size: 20pt;
+          margin: 0.7em 0 0.5em;
+          padding-bottom: 0.2em;
+        }
+        .addresses a,
+        small {
+          font-size: 9pt;
+        }
+        .addresses a[href^='https']:after {
+          content: ' (' attr(href) ')';
+          font-size: 8pt;
+        }
+        section p {
+          margin: 0.25em 0 0.8em;
+          max-width: none;
+        }
+        .row,
+        h2,
+        h3 {
+          break-after: avoid;
+        }
+        section p {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="./#about">Back to portfolio</a
+      ><button type="button" onclick="window.print()">Print or save as PDF</button>
+    </header>
+    <main>
+      <h1>Wong Jia Sen</h1>
+      <p>Full-stack developer in Kuala Lumpur, Malaysia</p>
+      <div class="addresses">
+        <a href="mailto:jiasen27826@gmail.com">jiasen27826@gmail.com</a>
+        <a href="https://github.com/jasonwong1025">GitHub</a>
+        <a href="https://www.linkedin.com/in/wong-jia-sen/">LinkedIn</a>
+      </div>
+      <section>
+        <h2>Experience</h2>
+        <div class="row">
+          <h3>Full-stack developer, CodeSpace AI Technology</h3>
+          <small>Oct 2025 — Present</small>
+        </div>
+        <p>
+          Designed and deployed a print and signage platform used across three warehouses and one office.
+          Built a document scanner with React Native and Expo and released it on the App Store and Google
+          Play. Develop and maintain a logistics and trucking system across web and mobile.
+        </p>
+        <div class="row">
+          <h3>Software engineering intern, CodeSpace Solutions</h3>
+          <small>Sep — Oct 2025</small>
+        </div>
+        <p>Built Laravel and React landing pages and maintained WordPress stores for clients.</p>
+      </section>
+      <section>
+        <h2>Selected work</h2>
+        <h3><a href="https://github.com/jasonwong1025/GammaShield">GammaShield</a></h3>
+        <p>
+          Technical lead on a four-person team that placed second runner-up in the MUBA Hackathon 2026 AI
+          × Options track. Designed the architecture and built the Next.js dashboard, live exposure charts
+          and wallet review flow for a crypto options terminal on Base.
+        </p>
+        <h3>Print and signage operations</h3>
+        <p>
+          Designed a 12-state production workflow with an audit trail, WebSocket updates and barcode
+          scanning. Floor workers can hand off jobs to the next team without navigating a screen.
+        </p>
+        <h3><a href="https://github.com/jasonwong1025/capstone">NextGen Fitness</a></h3>
+        <p>
+          Co-developed a Flutter app and Flask backend for personalised workouts, meal recognition and a
+          grocery shop locator. Integrated Gemini, Google Maps and SQLite.
+        </p>
+      </section>
+      <section>
+        <h2>Education</h2>
+        <div class="row">
+          <h3>BSc (Hons) in Software Engineering</h3>
+          <small>Feb 2026 — Present</small>
+        </div>
+        <p>Asia Pacific University of Technology &amp; Innovation, current CGPA 3.82</p>
+        <div class="row">
+          <h3>Diploma in Information &amp; Communication Technology</h3>
+          <small>Aug 2023 — Aug 2025</small>
+        </div>
+        <p>Asia Pacific University of Technology &amp; Innovation, CGPA 3.63</p>
+      </section>
+      <section>
+        <h2>Technical skills</h2>
+        <p>
+          PHP, TypeScript, JavaScript, Dart, Java, Python, C++, C, Laravel, React, Next.js, Node.js, React
+          Native, Expo, Flutter, MySQL, PostgreSQL, SQLite, Firebase, Nginx, Redis, Docker, Linux, Git and
+          CI/CD
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

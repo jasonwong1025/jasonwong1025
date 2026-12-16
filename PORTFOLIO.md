@@ -1,0 +1,37 @@
+# Wong Jia Sen portfolio
+
+GitHub Pages can serve `docs/` directly. The root README is the GitHub profile.
+
+- Run `npm ci` at the repository root to install dependencies.
+- Run `npm start` for a watched build at [127.0.0.1:4173](http://127.0.0.1:4173/). Reload after making changes.
+- Run `npm run build` and `npm test` before publishing. Include the generated files in `docs/bundle/` with the source changes. Tests check the local references, privacy of the public copy, and movement in the Three.js scenes. The test harness stubs the 2D dial drawing surface.
+- Edit the portfolio in `docs/index.html` and the printable CV in `docs/resume.html`. Both are independent of private PDF files. The print layout uses the browser’s print dialog.
+- Keep confidential client material and local CV originals out of the published directory.
+
+## Interaction
+
+The hourglass and skyline are built in `src/orrery.js`, `src/skyline.js`, and `src/clockwork.js`. The custom materials are in `src/materials.js`. The gold chart is drawn by `src/chart.js`. `src/main.js` controls scroll progress, input, audio and the two dialogs.
+
+Drag any miniature horizontally to rotate. Click the glass to flip it, the armillary sphere to cycle through skills, or the city to turn it by a quarter turn. Keyboard users can focus a model and use the arrow keys, Home to reset the angle, and Space or Enter to activate it. The clock uses UTC+8. Audio is opt-in. Reduced motion disables automatic rotation and scroll effects. If WebGL fails, the site keeps the stills rendered from the same geometry in `docs/media/sky/`.
+
+On large screens the two project stories share a sticky display. The star follows scroll progress and the iris completes on either side of the halfway mark. The numbered links jump to each project. Hovering the screenshot magnifies its pixels, and activating it opens the full picture. Narrow screens and reduced motion keep the pictures in their own articles.
+
+The five technical skill buttons control the engraved sphere in `src/astrolabe.js`. Each button pairs a technology list with an example in its `data-example` attribute. Hover, focus, tap or use Up and Down to explore them. `src/chapters.js` handles the gallery, hover and scroll effects, and skill selection.
+
+The contact dialog loads the existing Cloudflare Turnstile and Web3Forms integration on demand. Its configuration is in `docs/js/config.js`.
+
+## Visual sources
+
+The glass, mechanical frame, dial, particles, orbital path and miniature buildings are original geometry and effects. The website uses no footage from the reference clip.
+
+- The sky uses [Webb’s Cosmic Cliffs in the Carina Nebula](https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/), NASA, ESA, CSA and STScI.
+- The globe uses [NASA Earth Observatory’s 2016 Black Marble](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) and the [Three.js Earth specular mask](https://threejs.org/examples/textures/planets/earth_specular_2048.jpg).
+- The lunar texture comes from [NASA Scientific Visualization Studio’s CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/), NASA/GSFC/Arizona State University.
+- The site uses self-hosted Cormorant Garamond and Manrope. Their OFL licenses are in `docs/media/fonts/`. The bundled scripts retain their license notices.
+- The social sharing image is a composition of the rendered hourglass, the site’s chart, Webb imagery, and its typefaces.
+
+## Project screenshots
+
+- `gammashield.webp` (1536 × 960) is a lossless WebP capture of the public [GammaShield dashboard](https://gamma-shield.vercel.app/) with no wallet connected on 16 December 2026. Displayed market figures are a static snapshot. [The GitHub README](https://github.com/jasonwong1025/GammaShield/blob/6c154117792fa3d44987e8480e904cd82ff681a7/README.md) credits Wong Jia Sen as Tech Leader on a four-person team.
+- `quora-chat.webp` (1728 × 972) is the product view at 04:31 from [Team HTL’s SDC Hackathon 2026 recording](https://github.com/jasonwong1025/quora-chat/blob/03dc347287fa4844b58fc958f59326e66bf0e69c/submission/SDC2026_HTL_DemoVideo.mp4). Only the recording’s side margins and subtitle strip were excluded. The [project README](https://github.com/jasonwong1025/quora-chat/blob/03dc347287fa4844b58fc958f59326e66bf0e69c/README.md) credits Wong Jia Sen as technical lead on a five-person team. The demo uses a simulated WhatsApp interface and demonstration businesses. The public page links to the [recorded walkthrough](https://youtu.be/V8LL5Kc8StU) because the Replit deployment returned 404.
+- The [NextGen Fitness capstone](https://github.com/jasonwong1025/capstone/blob/8f2025900e5eb37d2a875c026274b941f82c8140/README.md) is a text entry. The production software is a private client project.
