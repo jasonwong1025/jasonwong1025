@@ -88,6 +88,7 @@ export function initViewer(motion) {
     ...document.querySelectorAll('#muba .exhibit'),
     document.querySelector('[data-image="quora-chat"]'),
     document.querySelector('.record.exhibit'),
+    ...document.querySelectorAll('.archive .exhibit'),
   ];
   const lens = document.createElement('span');
   lens.className = 'loupe';
@@ -126,6 +127,7 @@ export function initViewer(motion) {
     current = (index + sources.length) % sources.length;
     const source = sources[current];
     const img = source.querySelector('img').cloneNode();
+    img.hidden = false;
     original.href = img.src;
     caption.textContent = source.dataset.caption || img.alt;
     box.querySelector('.folio').textContent =
@@ -141,7 +143,9 @@ export function initViewer(motion) {
       });
   }
   sources.forEach((source, index) => {
-    source.onclick = () => {
+    source.onclick = (event) => {
+      if (event?.metaKey || event?.ctrlKey || event?.shiftKey) return;
+      event?.preventDefault();
       display(index);
       box.showModal();
     };

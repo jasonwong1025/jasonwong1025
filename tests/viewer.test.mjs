@@ -24,16 +24,17 @@ test('the project gallery keeps captions and full-size links in sync across mous
   box.showModal = () => {
     box.open = true;
   };
-  const items = Array.from({ length: 6 }, (_, i) => {
+  const items = Array.from({ length: 7 }, (_, i) => {
     const node = new Element();
     node.dataset = { caption: 'photo ' + i };
-    node.querySelector('img').cloneNode = () => ({ src: 'source' + i });
+    node.querySelector('img').cloneNode = () => ({ src: 'source' + i, hidden: i === 6 });
     return node;
   });
   page.children.set('[data-image="gammashield"]', items[0]);
   page.children.set('[data-image="quora-chat"]', items[4]);
   page.children.set('.record.exhibit', items[5]);
   page.querySelectorAll = (selector) => {
+    if (selector === '.archive .exhibit') return [items[6]];
     assert.equal(selector, '#muba .exhibit');
     return items.slice(1, 4);
   };
@@ -47,6 +48,7 @@ test('the project gallery keeps captions and full-size links in sync across mous
     assert.ok(box.open);
     assert.equal(box.querySelector('.original').href, 'source' + i);
     assert.equal(box.querySelector('.caption').textContent, 'photo ' + i);
+    assert.equal(slide.querySelector('img').hidden, false);
     assert.equal(slide.querySelector('img').src, 'source' + i);
   }
   items.forEach((entry, i) => {
@@ -57,11 +59,11 @@ test('the project gallery keeps captions and full-size links in sync across mous
   box.fire('keydown', { key: 'ArrowRight' });
   check(0);
   box.fire('keydown', { key: 'ArrowLeft' });
-  check(5);
+  check(6);
   box.querySelector('.next').onclick();
   check(0);
   box.querySelector('.prev').onclick();
-  check(5);
+  check(6);
   slide.fire('touchstart', { touches: [{ clientX: 150, clientY: 10 }] });
   slide.fire('touchend', { changedTouches: [{ clientX: 50, clientY: 16 }], touches: [] });
   check(0);

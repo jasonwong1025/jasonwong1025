@@ -374,7 +374,7 @@ export function animateChapters() {
       scrollTrigger: { trigger: story, start: 'top 98%', end: 'top 53%', scrub: 0.28 },
     });
   }
-  for (const row of all('.index details, .discipline, .history > div, .intro > p')) {
+  for (const row of all('.archive-head, .discipline, .history > div, .intro > p')) {
     gsap.from(row, {
       opacity: 0.22,
       y: 30,
@@ -383,6 +383,12 @@ export function animateChapters() {
     });
   }
 
+  gsap.from('.archive-pages', {
+    opacity: 0.1,
+    y: 56,
+    ease: 'power1.out',
+    scrollTrigger: { trigger: '.archive', start: 'top 90%', end: 'top 42%', scrub: 0.38 },
+  });
   const stage = $('.stage-photo');
   gsap.fromTo(
     '.portrait img',

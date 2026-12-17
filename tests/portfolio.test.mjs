@@ -121,7 +121,8 @@ test('project navigation matches the screenshots and skills have real examples',
   }
   assert.match(html, /github\.com\/jasonwong1025\/quora-chat/);
   assert.match(html, /youtu\.be\/V8LL5Kc8StU/);
-  assert.doesNotMatch(html, /screen[- ]?blur|beacon|quora-chat\.replit\.app/i);
+  assert.doesNotMatch(html.split('id="more-projects"')[0], /screen[- ]?blur|beacon/i);
+  assert.doesNotMatch(html, /quora-chat\.replit\.app/i);
   const skills = html.split('id="skills"')[1].split('</section>')[0];
   const examples = [...skills.matchAll(/data-example="([^"]+)"/g)].map(([, copy]) => copy);
   assert.equal(new Set(examples).size, 5);

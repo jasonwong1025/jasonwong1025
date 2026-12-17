@@ -20,6 +20,10 @@ The celestial scroll in `src/atlas.js` shares the hourglass’s brasswork and Ea
 
 `src/interaction.js` controls the compass pointer and gallery. Click a project screen, team photograph, award slide or certificate to open the gallery. Swipe or use the arrow keys to browse, hover for magnification, or follow the full-size link.
 
+The [More projects](http://127.0.0.1:4173/#more-projects) archive uses a constellation for each category. Select a numbered star or a title to open the project. Use the category buttons, Left and Right arrow keys on those buttons, or swipe across the map to switch categories. Each entry has a linkable fragment such as `#screenblur`. With JavaScript off, all three lists remain available.
+
+Project content lives in the archive sections in `docs/index.html`. `src/archive.js` derives the tabs, counts and controls from those sections. For each new entry, add the index of its star to the corresponding `projects` array in `src/constellations.js`. The order must match the entries in the HTML.
+
 The five technical skill buttons control the engraved sphere in `src/astrolabe.js`. Each button pairs a technology list with an example in its `data-example` attribute. Hover, focus, tap or use Up and Down to explore them. `src/chapters.js` handles the gallery, hover and scroll effects, and skill selection.
 
 The contact dialog loads the existing Cloudflare Turnstile and Web3Forms integration on demand. Its configuration is in `docs/js/config.js`.
@@ -35,6 +39,12 @@ The glass, mechanical frame, dial, particles, orbital path and miniature buildin
 - The lunar texture comes from [NASA Scientific Visualization Studio’s CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/), NASA/GSFC/Arizona State University.
 - The site uses self-hosted Cormorant Garamond and Manrope. Their OFL licenses are in `docs/media/fonts/`. The bundled scripts retain their license notices.
 - The social sharing image is a composition of the rendered hourglass, the site’s chart, Webb imagery, and its typefaces.
+- The archive renders the ink in three public-domain plates from Johann Bayer's *Uranometria* as gold on the night sky. The original scans are [Cygnus](https://commons.wikimedia.org/wiki/File:Uranometria_Cygnus.png), [Delphinus](https://commons.wikimedia.org/wiki/File:Uranometria_Delphinus.png) and [Ursa Major](https://commons.wikimedia.org/wiki/File:Uranometria_Ursa_Major.png). The site serves local WebP copies. Star controls and tracings are interactive overlays.
+
+## Archive sources
+
+- The side projects link to [Beacon](https://github.com/jasonwong1025/beacon/tree/d08b7445b835ea93b388240cb99295dc00e42cfb) and [ScreenBlur](https://github.com/jasonwong1025/screen-blur/tree/c4c533f1d5609f66944fe8ea44504550876279c0). `beacon.jpg` is the original [website rules screenshot](https://github.com/jasonwong1025/beacon/blob/d08b7445b835ea93b388240cb99295dc00e42cfb/docs/screenshots/website-rules.png) with its JPEG extension restored.
+- [Grocerly](https://github.com/jasonwong1025/mae_assignment/tree/3ec7a2335faa2fc46c64c6bb5392e2d05f021554) includes a recorded customer journey in `docs/e2e/`. The [APU Automotive Service Centre](https://github.com/jasonwong1025/oodj-apuasc/tree/4a32b2620f550623a0096cc56705c00964983c50/src/ui) entry describes the Java coursework application.
 
 ## Project screenshots
 

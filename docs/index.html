@@ -195,8 +195,8 @@
       <section class="work" id="work">
         <div class="section-head">
           <h2>Selected <em>work</em></h2>
-          <a class="out" href="https://github.com/jasonwong1025" target="_blank" rel="noopener"
-            >All repositories <svg aria-hidden="true"><use href="#arrow" /></svg
+          <a class="out archive-link" href="#more-projects"
+            >More projects <svg aria-hidden="true"><use href="#down" /></svg
           ></a>
         </div>
 
@@ -376,43 +376,214 @@
             </div>
           </div>
         </section>
-        <div class="index">
-          <p class="kicker">More projects</p>
-          <details>
-            <summary><span>Print &amp; signage</span><small>Production software</small></summary>
-            <div class="detail">
-              <p>
-                At three warehouses and one office, a print job moves through twelve states. I designed
-                and built the system that keeps those handoffs in sync. A worker scans the barcode on an
-                item and the next team sees it on their board immediately. Every handoff leaves an audit
-                trail.
-              </p>
-              <aside>
-                System architect &amp; full-stack developer<br />Laravel, MySQL, React, WebSockets<br />Confidential
-                client project
-              </aside>
-            </div>
-          </details>
-          <details>
-            <summary><span>NextGen Fitness</span><small>Mobile capstone</small></summary>
-            <div class="detail">
-              <p>
-                For my diploma capstone, my team built a fitness app that can scan a meal, suggest a
-                workout, and help you find nearby grocery shops. I worked across the Flutter app and Flask
-                backend, including the recommendation tools and SQLite storage.
-              </p>
-              <aside>
-                Flutter, Flask, Gemini, Google Maps<br /><a
-                  class="out"
-                  href="https://github.com/jasonwong1025/capstone"
-                  target="_blank"
-                  rel="noopener"
-                  >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
-                ></a>
-              </aside>
-            </div>
-          </details>
-        </div>
+        <section id="more-projects" class="archive" aria-labelledby="archive-heading">
+          <header class="archive-head">
+            <h3 id="archive-heading">More <em>projects</em></h3>
+            <div class="archive-tabs" role="tablist" aria-label="Project categories" hidden></div>
+          </header>
+          <div class="archive-pages">
+            <section class="archive-page" id="side-projects">
+              <h4>Side &amp; mini projects</h4>
+              <figure class="constellation" data-plate="cygnus" hidden>
+                <div class="sky-map">
+                  <img hidden src="media/constellations/cygnus.webp" width="1280" height="920" alt="" />
+                </div>
+                <figcaption><em>Cygnus</em> Select a star</figcaption>
+              </figure>
+              <div class="entries">
+                <details id="beacon" name="side" open>
+                  <summary><span>Beacon</span><small>Chrome extension</small></summary>
+                  <div class="detail">
+                    <p>
+                      I built Beacon to keep YouTube tutorials within reach during a focus session. I can
+                      search and watch videos, but opening Shorts triggers a warning. Browsing reports
+                      stay in Chrome.
+                    </p>
+                    <p class="tools">TypeScript, React, Tailwind CSS</p>
+                    <div class="links">
+                      <a
+                        href="media/work/beacon.jpg"
+                        class="out exhibit"
+                        data-caption="Beacon · Website rules"
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        <img
+                          hidden
+                          src="media/work/beacon.jpg"
+                          width="1024"
+                          height="579"
+                          alt="Beacon’s focus settings for YouTube and Reddit"
+                        />
+                        View screenshot <svg aria-hidden="true"><use href="#arrow" /></svg>
+                      </a>
+                      <a
+                        class="out"
+                        href="https://github.com/jasonwong1025/beacon"
+                        target="_blank"
+                        rel="noopener"
+                        >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
+                      ></a>
+                    </div>
+                  </div>
+                </details>
+                <details id="screenblur" name="side">
+                  <summary><span>ScreenBlur</span><small>macOS app</small></summary>
+                  <div class="detail">
+                    <p>
+                      When I share my screen, I can hide part of a window from the audience and still read
+                      it myself. The blur follows the window when I move it and disappears when I switch
+                      tabs.
+                    </p>
+                    <p class="tools">Swift, AppKit, ScreenCaptureKit, Vision</p>
+                    <div class="links">
+                      <a
+                        class="out"
+                        href="https://github.com/jasonwong1025/screen-blur"
+                        target="_blank"
+                        rel="noopener"
+                        >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
+                      ></a>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <section class="archive-page" id="client-work">
+              <h4>Client work</h4>
+              <figure class="constellation" data-plate="delphinus" hidden>
+                <div class="sky-map">
+                  <img
+                    hidden
+                    src="media/constellations/delphinus.webp"
+                    width="1280"
+                    height="920"
+                    alt=""
+                  />
+                </div>
+                <figcaption><em>Delphinus</em> Select a star</figcaption>
+              </figure>
+              <div class="entries">
+                <details id="print-signage" name="client" open>
+                  <summary><span>Print &amp; signage</span><small>Production software</small></summary>
+                  <div class="detail">
+                    <p>
+                      A worker scans a barcode and the next team sees the job on their board. I designed
+                      and built the twelve-stage workflow behind those handoffs, with an audit trail
+                      across three warehouses and one office.
+                    </p>
+                    <p class="tools">Laravel, MySQL, React, WebSockets</p>
+                    <p class="credit">System architect &amp; full-stack developer · Private client</p>
+                  </div>
+                </details>
+                <details id="document-scanner" name="client">
+                  <summary><span>Document scanner</span><small>iOS &amp; Android</small></summary>
+                  <div class="detail">
+                    <p>
+                      I built a mobile document scanner for CodeSpace and took it through release on both
+                      the App Store and Google Play.
+                    </p>
+                    <p class="tools">React Native, Expo</p>
+                    <p class="credit">Mobile developer · CodeSpace AI Technology</p>
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <section class="archive-page" id="university-projects">
+              <h4>University</h4>
+              <figure class="constellation" data-plate="ursa-major" hidden>
+                <div class="sky-map">
+                  <img
+                    hidden
+                    src="media/constellations/ursa-major.webp"
+                    width="1280"
+                    height="920"
+                    alt=""
+                  />
+                </div>
+                <figcaption><em>Ursa Major</em> Select a star</figcaption>
+              </figure>
+              <div class="entries">
+                <details name="university" id="nextgen-fitness" open>
+                  <summary><span>NextGen Fitness</span><small>Diploma capstone</small></summary>
+                  <div class="detail">
+                    <p>
+                      Our fitness app recognises meals from photos, suggests workouts and finds nearby
+                      grocery shops. I worked on the Flutter app and Flask backend, including the
+                      recommendation tools and local storage.
+                    </p>
+                    <p class="tools">Flutter, Flask, SQLite, Gemini, Google Maps</p>
+                    <div class="links">
+                      <a
+                        class="out"
+                        href="https://github.com/jasonwong1025/capstone"
+                        target="_blank"
+                        rel="noopener"
+                        >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
+                      ></a>
+                    </div>
+                  </div>
+                </details>
+                <details name="university" id="grocerly">
+                  <summary><span>Grocerly</span><small>Grocery delivery</small></summary>
+                  <div class="detail">
+                    <p>
+                      A grocery order passes from a customer’s shopping basket to the staff picking it and
+                      the driver delivering it. Grocerly keeps all three views in sync, including when the
+                      store runs out of an item.
+                    </p>
+                    <p class="tools">Flutter, Dart, Firebase, Cloud Firestore</p>
+                    <div class="links">
+                      <a
+                        class="out"
+                        href="https://github.com/jasonwong1025/mae_assignment/blob/main/docs/e2e/01_customer_journey.mp4"
+                        target="_blank"
+                        rel="noopener"
+                        >Watch walkthrough <svg aria-hidden="true"><use href="#arrow" /></svg
+                      ></a>
+                      <a
+                        class="out"
+                        href="https://github.com/jasonwong1025/mae_assignment"
+                        target="_blank"
+                        rel="noopener"
+                        >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
+                      ></a>
+                    </div>
+                  </div>
+                </details>
+                <details name="university" id="apu-asc">
+                  <summary><span>APU Auto Centre</span><small>Desktop app</small></summary>
+                  <div class="detail">
+                    <p>
+                      This desktop app models the APU Automotive Service Centre. Customers can book a
+                      service and check their vehicle’s history. Separate dashboards let counter staff
+                      take payments, technicians manage jobs and managers review reports.
+                    </p>
+                    <p class="tools">Java, Swing, JavaMail</p>
+                    <div class="links">
+                      <a
+                        class="out"
+                        href="https://github.com/jasonwong1025/oodj-apuasc"
+                        target="_blank"
+                        rel="noopener"
+                        >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
+                      ></a>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </section>
+          </div>
+          <a
+            class="out repositories"
+            href="https://github.com/jasonwong1025?tab=repositories"
+            target="_blank"
+            rel="noopener"
+            >All repositories <svg aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </section>
       </section>
 
       <section class="skills" id="skills" aria-labelledby="skills-title">

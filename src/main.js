@@ -1,3 +1,4 @@
+import { initArchive } from './archive.js';
 import { readyForEntry, reveal } from './entry.js';
 import { initPointer, initViewer } from './interaction.js';
 import { lightSky } from './starlight.js';
@@ -233,6 +234,7 @@ window.addEventListener('pointermove', (e) => {
 function pauseLabel() {
   const off = motion.paused || motion.reduced;
   pause.classList.toggle('paused', off);
+  document.body.classList.toggle('motion-off', off);
   $('.sky').classList.toggle('still', off);
   pause.title = off ? 'Play motion' : 'Pause motion';
   pause.setAttribute('aria-label', pause.title);
@@ -249,6 +251,7 @@ media.addEventListener('change', (e) => {
   pauseLabel();
 });
 
+const archiveReady = initArchive($('.archive'), { chime, refresh: () => ScrollTrigger.refresh(true) });
 const chapterModels = initChapters({ rotatable, motion, chime });
 initPointer();
 const header = $('.header');
@@ -330,13 +333,6 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
 });
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 
-for (const detail of all('details')) {
-  detail.addEventListener('toggle', () => {
-    if (detail.open && !motion.reduced)
-      gsap.from(detail.querySelector('.detail'), { opacity: 0, y: -16, duration: 0.4 });
-    ScrollTrigger.refresh();
-  });
-}
 const copy = $('.copy');
 copy.onclick = async () => {
   const email = $('.email a');
@@ -378,7 +374,7 @@ $('.write').onclick = () => {
   initContactForm();
 };
 
-readyForEntry([heroReady, cityReady, ...chapterModels]).then((ready) => {
+readyForEntry([heroReady, cityReady, archiveReady, ...chapterModels]).then((ready) => {
   if (!ready) return;
   ScrollTrigger.refresh();
   highlight();
