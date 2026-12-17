@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Vector3 } from 'three';
 import { transform } from 'esbuild';
+import { phasePoint } from '../src/skills.js';
 
 const read = (file) => readFileSync(file, 'utf8');
 const pages = ['docs/index.html', 'docs/resume.html', 'docs/404.html'];
@@ -55,6 +56,7 @@ test('every local asset, page and fragment resolves in the published tree', asyn
     'kuala-lumpur',
     'astrolabe',
     'letter',
+    'phases',
   ]) {
     assert.ok(existsSync('docs/media/sky/' + name + '.webp'));
   }
@@ -217,7 +219,7 @@ test('the second view rotates independently and returns to its starting pose', (
   assert.ok(point(Math.PI).x < 0);
   assert.ok(point(2 * Math.PI).distanceTo(start) < 1e-6);
 });
-test('project navigation matches the screenshots and skills have real examples', () => {
+test('project navigation matches the screenshots', () => {
   const html = read('docs/index.html');
   const projects = [...html.matchAll(/data-image="([^"]+)"/g)].map(([, id]) => id);
   assert.deepEqual(projects, ['gammashield', 'quora-chat']);
@@ -233,12 +235,42 @@ test('project navigation matches the screenshots and skills have real examples',
   assert.match(html, /youtu\.be\/V8LL5Kc8StU/);
   assert.doesNotMatch(html.split('id="more-projects"')[0], /screen[- ]?blur|beacon/i);
   assert.doesNotMatch(html, /quora-chat\.replit\.app/i);
-  const skills = html.split('id="skills"')[1].split('</section>')[0];
-  const examples = [...skills.matchAll(/data-example="([^"]+)"/g)].map(([, copy]) => copy);
-  assert.equal(new Set(examples).size, 5);
-  assert.equal((skills.match(/aria-pressed="true"/g) || []).length, 1);
-  assert.ok(skills.includes('<span>' + examples[0] + '</span>'));
-  assert.equal((skills.match(/<small>/g) || []).length, 5);
+});
+
+test('each phase has a named skill group, locally available marks and a project link', () => {
+  const skills = read('docs/index.html').split('id="skills"')[1].split('</section>')[0];
+  const sprite = read('docs/media/skills.svg');
+  const pages = skills.split(/<article\s+class="skill-page"/).slice(1);
+  const targets = [
+    '#gammashield',
+    '#print-signage',
+    '#document-scanner',
+    '#quora-chat',
+    'https://github.com/jasonwong1025/jasonwong1025/actions',
+  ];
+  assert.equal(pages.length, targets.length);
+  const names = new Set();
+  pages.forEach((page, i) => {
+    const label = page.match(/data-label="([^"]+)"/)[1];
+    names.add(label);
+    assert.ok(page.includes(`href="${targets[i]}"`));
+    const marks = [...page.matchAll(/href="media\/skills\.svg#([^"]+)"/g)];
+    assert.ok(marks.length >= 4);
+    assert.equal(marks.length, page.match(/<li>/g).length);
+    for (const [, id] of marks) assert.ok(sprite.includes(`<symbol id="${id}"`), id);
+  });
+  assert.equal(names.size, 5);
+});
+
+test('the moving bezel stays on the engraved arc between each of the five moons', () => {
+  for (let i = 0; i <= 4; i += 0.125) {
+    const { x, y } = phasePoint(i);
+    const t = x / 1000;
+    assert.ok(t >= 0.1 && t <= 0.9);
+    // Quadratic Bézier through the scale endpoints, with its control point at (500, -40).
+    assert.ok(Math.abs(y - (210 * (1 - t) ** 2 - 80 * t * (1 - t) + 210 * t * t)) < 1e-8);
+  }
+  assert.deepEqual(phasePoint(2), { x: 500, y: 85 });
 });
 
 test('the five skills give the sphere distinct poses within its square canvas', () => {

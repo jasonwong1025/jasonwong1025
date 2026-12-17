@@ -1922,13 +1922,22 @@ footer > span,
     display: none;
   }
 }
-/* The inset brass star marks the discipline currently on the globe. */
+.skills .skill-switch[hidden] {
+  display: none;
+}
+.skill-switch {
+  min-height: 44px;
+  color: var(--gold);
+}
+.skill-switch[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
 .skill-atlas {
   display: grid;
-  grid-template-columns: 46% 48%;
+  grid-template-columns: 45% 50%;
   justify-content: space-between;
   align-items: center;
-  margin-top: clamp(22px, 3.6svh, 84px);
+  margin-top: clamp(28px, 4.2svh, 88px);
 }
 .skill-atlas figure {
   position: relative;
@@ -1943,8 +1952,8 @@ footer > span,
   isolation: isolate;
 }
 .astrolabe:after {
-  inset: -15% -26%;
-  opacity: 0.48;
+  inset: -24% -34%;
+  opacity: 0.55;
   transform: rotate(160deg);
 }
 .astrolabe:before,
@@ -1962,7 +1971,8 @@ footer > span,
 .astrolabe.live:before {
   display: none;
 }
-.astrolabe:not(.live) :is(.orient, #skill-model) {
+.astrolabe:not(.live) :is(.orient, #skill-model),
+.astrolabe:not(.live) + figcaption {
   visibility: hidden;
 }
 .orient {
@@ -1975,66 +1985,279 @@ footer > span,
   cursor: grabbing;
 }
 .skill-atlas figcaption {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1em;
+  font-size: clamp(12px, 0.93vw, 17px);
   color: var(--soft);
-  font-size: clamp(14px, 1.05vw, 21px);
-  line-height: 1.65;
-  min-height: 5em;
-  max-width: 42ch;
-  margin: 0.75em auto 0;
-  text-align: center;
-  text-wrap: balance;
+  margin-top: 1.1em;
 }
 .skill-atlas figcaption svg {
   color: var(--gold);
-  margin: 0 auto 0.55em;
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* The five phases share an engraved scale with the armillary sphere. */
+#skill-browser {
+  container-type: inline-size;
+  min-width: 0;
+  position: relative;
+  text-align: center;
+}
+#skill-browser:before {
+  position: absolute;
+  content: '';
+  inset: -6% -12% 25%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #1b31518c, transparent 69%);
+  pointer-events: none;
+}
+.skill-dial {
+  --moon: clamp(28px, 8.4cqi, 82px);
+  position: relative;
+  aspect-ratio: 1000 / 260;
+  margin: 0.65em 0 max(1.6em, 4cqi);
+}
+.skill-dial > svg {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.45;
+  opacity: 0.7;
+  mask-image: linear-gradient(90deg, transparent, black 8% 92%, transparent);
 }
 .discipline {
-  position: relative;
+  position: absolute;
+  translate: -50% calc(-0.5 * var(--moon));
+  width: 20%;
   display: grid;
-  grid-template-columns: clamp(32px, 3.1vw, 68px) auto;
+  justify-items: center;
   align-items: center;
+  gap: max(13px, 2.8cqi);
+  color: var(--soft);
+  font-size: clamp(12px, 2.55cqi, 22px);
+  padding: 0 0 6px;
+  transition: color 0.28s;
+}
+.phase {
+  pointer-events: none;
+  width: var(--moon);
+  height: var(--moon);
+  display: block;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 4px #d2b58055,
+    0 0 18px #9bbfff44;
+  background: var(--ink);
+  transition:
+    box-shadow 0.46s,
+    scale 0.46s;
+}
+.phase img {
   width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.discipline:is(:hover, :focus-visible, [aria-pressed='true']) {
+  color: var(--gold);
+}
+.discipline:is(:hover, :focus-visible, [aria-pressed='true']) .phase {
+  scale: 1.085;
+  box-shadow:
+    0 0 0 2px #0b1321,
+    0 0 0 3px #e7ba7d,
+    0 0 24px #eaa95888;
+}
+.long-name,
+.discipline small {
+  display: none;
+}
+.phase-bezel {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+  width: calc(1.41 * var(--moon));
+  aspect-ratio: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  box-shadow:
+    0 0 14px #ffce803d,
+    inset 0 0 7px #ffd28f55;
+}
+.phase-bezel:before {
+  position: absolute;
+  content: '';
+  inset: -7%;
+  rotate: var(--bearing, 0deg);
+  background: repeating-conic-gradient(#f0cb8e 0deg 1.4deg, transparent 1.4deg 10deg);
+  mask-image: radial-gradient(closest-side, transparent 86%, #000 88% 98%, transparent);
+}
+.phase-bezel:after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  translate: -50% -50%;
+  width: clamp(5px, 1.2cqi, 11px);
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  background: #ffdfaa;
+  box-shadow: 0 0 6px #f7b959;
+}
+.interactive .skill-pages {
+  display: grid;
+}
+.interactive .skill-page {
+  grid-area: 1 / 1;
+}
+.skill-page[aria-hidden='true'] {
+  visibility: hidden;
+}
+.skill-page h3 {
+  font-size: clamp(36px, 11cqi, 118px);
+  line-height: 1.05;
+  letter-spacing: -0.056em;
+}
+.skill-page h3 em {
+  color: var(--gold);
+  font-weight: 400;
+}
+.skill-page ul {
+  margin: max(1em, 3.8cqi) auto;
+  padding: 0;
+  list-style: none;
+  text-wrap: balance;
+  font-size: clamp(13px, 2.65cqi, 24px);
+}
+.skill-page li {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 0.6em;
+  margin: 0.52em 0.76em;
+  white-space: nowrap;
+  color: #ece8df;
+}
+.skill-page li svg {
+  width: 1.52em;
+  height: 1.52em;
+  fill: currentColor;
+  color: var(--gold);
+  transition: transform 0.42s;
+}
+.skill-page li:hover svg {
+  transform: translateY(-0.15em) scale(1.16);
+}
+.skill-work {
+  padding-top: max(1.1em, 4.6cqi);
+  position: relative;
+}
+.skill-work:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f6ce8594 50%, transparent);
+}
+.skill-work:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0.48em;
+  height: 0.48em;
+  background: var(--gold);
+  rotate: 45deg;
+  translate: -50% -50%;
+  box-shadow:
+    0 0 0 5px var(--ink),
+    0 0 15px #ffca7766;
+}
+.skill-work a {
+  margin: auto;
+  color: var(--gold);
+  font-size: clamp(14px, 2.78cqi, 23px);
+}
+.skill-work p {
+  font-size: clamp(14px, 2.65cqi, 23px);
+  line-height: 1.7;
+  max-width: 48ch;
+  margin: 0.62em auto 0;
+  color: var(--soft);
+  text-wrap: balance;
+}
+#skill-browser:not(.interactive) .skill-page + .skill-page {
+  margin-top: 3.5rem;
+}
+
+/* The same controls form a compact, readable index on request. */
+.overview .skill-pages,
+.overview .short-name,
+.overview .phase-bezel,
+.overview .skill-dial > svg {
+  display: none;
+}
+.overview .skill-dial {
+  aspect-ratio: auto;
+  margin: 0;
+}
+.overview .discipline {
+  position: static;
+  translate: none;
+  width: 100%;
+  grid-template-columns: var(--moon) 1fr;
+  gap: 0.24em 5cqi;
+  justify-items: start;
   text-align: left;
   border-top: 1px solid var(--line);
-  padding: clamp(14px, min(1.45vw, 2.25svh), 44px) 0;
-  row-gap: 0.42em;
+  padding: max(0.8em, 2.7cqi) 1.8cqi;
 }
-.discipline:last-child {
+.overview .discipline:last-child {
   border-bottom: 1px solid var(--line);
 }
-.discipline span {
-  font: 400 clamp(32px, 3.1vw, 76px)/1.08 var(--display);
-  letter-spacing: -0.04em;
-  transition:
-    color 0.4s,
-    translate 0.5s;
+.overview .phase {
+  grid-row: 1 / 3;
 }
-.discipline small {
+.overview .long-name {
+  display: block;
+  font: 400 clamp(28px, 6.4cqi, 66px)/1.08 var(--display);
+  letter-spacing: -0.034em;
+}
+.overview small {
+  display: block;
+  font-size: clamp(13px, 2.48cqi, 19px);
   color: var(--soft);
-  font-size: clamp(13px, 0.97vw, 20px);
-  grid-column: 2;
 }
-.discipline svg {
-  transform-origin: center;
-  width: clamp(18px, 1.65vw, 36px);
-  height: auto;
-  aspect-ratio: 1;
-  opacity: 0.38;
-  color: var(--gold);
-  transform: scale(0.45);
-  transition:
-    transform 0.8s cubic-bezier(0.21, 0.8, 0.21, 1),
-    opacity 0.4s,
-    filter 0.4s;
-}
-.discipline[aria-pressed='true'] svg {
-  transform: scale(1) rotate(180deg);
-  opacity: 1;
-  filter: drop-shadow(0 0 8px #edb565a3);
-}
-.discipline[aria-pressed='true'] span {
-  color: var(--gold);
-  translate: 0.14em 0;
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-off) .skill-page[aria-hidden='false'] > * {
+    animation: skill-in 0.5s cubic-bezier(0.23, 0.78, 0.25, 1) backwards;
+  }
+  body:not(.motion-off) .overview .discipline :is(.long-name, small) {
+    animation: skill-in 0.42s cubic-bezier(0.23, 0.78, 0.25, 1) 0.12s backwards;
+  }
+  #skill-browser.reverse {
+    --shift: -22px;
+  }
+  body:not(.motion-off) .skill-page[aria-hidden='false'] ul {
+    animation-delay: 0.06s;
+  }
+  body:not(.motion-off) .skill-page[aria-hidden='false'] .skill-work {
+    animation-delay: 0.115s;
+  }
+  @keyframes skill-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--shift, 22px));
+    }
+  }
 }
 .history {
   position: relative;
@@ -2068,12 +2291,11 @@ footer > span,
   box-shadow: 0 0 10px #eab868;
 }
 @media (hover: hover) and (pointer: fine) {
-  summary,
-  .discipline {
+  summary {
     position: relative;
     isolation: isolate;
   }
-  :is(summary, .discipline):before {
+  summary:before {
     content: '';
     position: absolute;
     pointer-events: none;
@@ -2085,7 +2307,7 @@ footer > span,
     opacity: 0;
     transition: opacity 0.36s;
   }
-  :is(summary, .discipline):hover:before {
+  summary:hover:before {
     opacity: 1;
   }
   summary span,
@@ -2624,33 +2846,43 @@ dialog button:disabled {
     min-width: 34px;
     justify-content: end;
   }
+  .skills .section-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .skills .section-head h2 {
+    font-size: min(9.6vw, 60px);
+  }
+  .skills .skill-switch {
+    font-size: 12px;
+  }
   .skill-atlas {
     display: block;
-    margin-top: 22px;
+    margin-top: 24px;
   }
   .astrolabe {
-    width: min(84vw, 52svh);
+    width: min(72vw, 36svh);
     max-width: 100%;
   }
   .skill-atlas figcaption {
-    position: absolute;
-    margin: 0;
-    height: 1px;
-    min-height: 0;
-    width: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    margin-top: 4px;
   }
-  .disciplines {
-    margin-top: 2rem;
+  #skill-browser {
+    max-width: 480px;
+    margin: 1.8rem auto 0;
   }
-  .discipline[aria-pressed='true']:after {
-    content: attr(data-example);
-    grid-column: 2;
-    margin-top: 0.25rem;
-    color: var(--gold);
-    font-size: 14px;
-    text-wrap: pretty;
+  #skill-browser:not(.overview) {
+    touch-action: pan-y pinch-zoom;
+  }
+  .skill-dial {
+    margin: 0 0 2em;
+  }
+  .discipline {
+    font-size: clamp(11px, 3.1vw, 14px);
+  }
+  .skill-page li {
+    margin-inline: 0.56em;
   }
   .project,
   .profile {

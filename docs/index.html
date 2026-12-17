@@ -589,6 +589,24 @@
       <section class="skills" id="skills" aria-labelledby="skills-title">
         <div class="section-head">
           <h2 id="skills-title">Technical <em>skills</em></h2>
+          <button
+            type="button"
+            class="out skill-switch"
+            hidden
+            aria-controls="skill-browser"
+            aria-expanded="false"
+          >
+            <span>All skills</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
         </div>
         <div class="skill-atlas">
           <figure>
@@ -600,57 +618,175 @@
                 aria-label="Choose the next skill. Drag or use arrow keys to rotate the sphere."
               ></button>
             </div>
-            <figcaption aria-live="polite" aria-atomic="true">
-              <svg aria-hidden="true"><use href="#star" /></svg
-              ><span>I used React and TypeScript to visualise live options data in GammaShield.</span>
+            <figcaption aria-hidden="true">
+              Drag to rotate <svg><use href="#star" /></svg>
+              <span class="mouse-hint">Click to change skill</span
+              ><span class="tap-hint">Tap to change skill</span>
             </figcaption>
           </figure>
-          <div class="disciplines" role="group" aria-label="Explore a technical skill">
-            <button
-              class="discipline"
-              type="button"
-              aria-pressed="true"
-              data-example="I used React and TypeScript to visualise live options data in GammaShield."
-            >
-              <svg aria-hidden="true"><use href="#star" /></svg><span>Web development</span
-              ><small>React, Next.js, TypeScript, JavaScript, HTML, CSS, Tailwind CSS</small>
-            </button>
-            <button
-              class="discipline"
-              type="button"
-              aria-pressed="false"
-              data-example="A barcode scan sends a live update to the next production team’s board."
-            >
-              <svg aria-hidden="true"><use href="#star" /></svg><span>Backend systems</span
-              ><small>Laravel, PHP, Node.js, Hono, Python, Flask, WebSockets</small>
-            </button>
-            <button
-              class="discipline"
-              type="button"
-              aria-pressed="false"
-              data-example="I shipped a document scanner on iOS and Android with React Native and Expo."
-            >
-              <svg aria-hidden="true"><use href="#star" /></svg><span>Mobile apps</span
-              ><small>React Native, Expo, Flutter, Dart</small>
-            </button>
-            <button
-              class="discipline"
-              type="button"
-              aria-pressed="false"
-              data-example="Quora Chat uses PostgreSQL to track each quote from enquiry to handover."
-            >
-              <svg aria-hidden="true"><use href="#star" /></svg><span>Data &amp; storage</span
-              ><small>MySQL, PostgreSQL, SQLite, Firebase, Redis</small>
-            </button>
-            <button
-              class="discipline"
-              type="button"
-              aria-pressed="false"
-              data-example="I deployed the print system used across three warehouses and one office."
-            >
-              <svg aria-hidden="true"><use href="#star" /></svg><span>Infrastructure</span
-              ><small>Linux, Docker, Nginx, Git, CI/CD</small>
-            </button>
+          <div id="skill-browser">
+            <div class="skill-pages">
+              <article class="skill-page" id="skills-web" data-label="Web">
+                <h3>Web <em>development</em></h3>
+                <ul role="list">
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#react" /></svg>React
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#nextdotjs" /></svg>Next.js
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#typescript" /></svg>TypeScript
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#javascript" /></svg>JavaScript
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#html5" /></svg>HTML
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#css" /></svg>CSS
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#tailwindcss" /></svg>Tailwind CSS
+                  </li>
+                </ul>
+                <div class="skill-work">
+                  <a class="out" href="#gammashield"
+                    >GammaShield<svg aria-hidden="true"><use href="#arrow" /></svg
+                  ></a>
+                  <p>
+                    I built the options dashboard in React and TypeScript so traders can see how a change
+                    in Bitcoin’s price affects their risk.
+                  </p>
+                </div>
+              </article>
+              <article
+                class="skill-page"
+                id="skills-backend"
+                data-label="Backend"
+                data-extra="WebSockets"
+              >
+                <h3>Backend <em>systems</em></h3>
+                <ul role="list">
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#laravel" /></svg>Laravel
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#php" /></svg>PHP
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#nodedotjs" /></svg>Node.js
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#hono" /></svg>Hono
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#python" /></svg>Python
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#flask" /></svg>Flask
+                  </li>
+                </ul>
+                <div class="skill-work">
+                  <a class="out" href="#print-signage"
+                    >Print &amp; signage<svg aria-hidden="true"><use href="#arrow" /></svg
+                  ></a>
+                  <p>
+                    I used Laravel and WebSockets to update the next team’s production board as soon as a
+                    worker scans a barcode.
+                  </p>
+                </div>
+              </article>
+              <article class="skill-page" id="skills-mobile" data-label="Mobile">
+                <h3>Mobile <em>apps</em></h3>
+                <ul role="list">
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#react" /></svg>React Native
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#expo" /></svg>Expo
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#flutter" /></svg>Flutter
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#dart" /></svg>Dart
+                  </li>
+                </ul>
+                <div class="skill-work">
+                  <a class="out" href="#document-scanner"
+                    >Document scanner<svg aria-hidden="true"><use href="#arrow" /></svg
+                  ></a>
+                  <p>
+                    I built a scanner with React Native and Expo and shipped it to both the App Store and
+                    Google Play.
+                  </p>
+                </div>
+              </article>
+              <article class="skill-page" id="skills-data" data-label="Data">
+                <h3>Data <em>&amp; storage</em></h3>
+                <ul role="list">
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#postgresql" /></svg>PostgreSQL
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#mysql" /></svg>MySQL
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#sqlite" /></svg>SQLite
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#firebase" /></svg>Firebase
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#redis" /></svg>Redis
+                  </li>
+                </ul>
+                <div class="skill-work">
+                  <a class="out" href="#quora-chat"
+                    >Quora Chat<svg aria-hidden="true"><use href="#arrow" /></svg
+                  ></a>
+                  <p>
+                    PostgreSQL tracks each quote from the first WhatsApp enquiry through staff approval.
+                  </p>
+                </div>
+              </article>
+              <article class="skill-page" id="skills-infra" data-label="Infra" data-extra="CI/CD">
+                <h3><em>Infrastructure</em></h3>
+                <ul role="list">
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#linux" /></svg>Linux
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#docker" /></svg>Docker
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#nginx" /></svg>Nginx
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#git" /></svg>Git
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="media/skills.svg#githubactions" /></svg>GitHub
+                    Actions
+                  </li>
+                </ul>
+                <div class="skill-work">
+                  <a
+                    class="out"
+                    href="https://github.com/jasonwong1025/jasonwong1025/actions"
+                    target="_blank"
+                    rel="noopener"
+                    >Portfolio deployment<svg aria-hidden="true"><use href="#arrow" /></svg
+                  ></a>
+                  <p>
+                    I use GitHub Actions for CI/CD. Each push to the main branch builds and publishes this
+                    site on GitHub Pages.
+                  </p>
+                </div>
+              </article>
+            </div>
           </div>
         </div>
       </section>

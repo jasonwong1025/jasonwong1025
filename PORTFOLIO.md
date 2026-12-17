@@ -24,7 +24,7 @@ The [More projects](http://127.0.0.1:4173/#more-projects) archive uses a constel
 
 Project content lives in the archive sections in `docs/index.html`. `src/archive.js` derives the tabs, counts and controls from those sections. For each new entry, add the index of its star to the corresponding `projects` array in `src/constellations.js`. The order must match the entries in the HTML.
 
-The five technical skill buttons control the engraved sphere in `src/astrolabe.js`. Each button pairs a technology list with an example in its `data-example` attribute. Hover, focus, tap or use Up and Down to explore them. `src/chapters.js` handles the gallery, hover and scroll effects, and skill selection.
+The five moons in Technical skills move with the armillary sphere. Use the arrow keys, Home, End, hover, tap or swipe the example. The All skills control switches to an overview. `src/skills.js` derives both views from the same five articles in `docs/index.html`. Their project links work without JavaScript. `src/chapters.js` updates both the sphere and the brass ring from the same GSAP value.
 
 The envelope in `src/letter.js` opens on hover or keyboard focus, or on scroll for touchscreens. Its fallback is `docs/media/sky/letter.webp`. The contact dialog loads the existing Cloudflare Turnstile and Web3Forms integration on demand. Its configuration is in `docs/js/config.js`.
 
@@ -37,6 +37,7 @@ The glass, mechanical frame, dial, particles, orbital path and miniature buildin
 - The sky uses [Webb’s Cosmic Cliffs in the Carina Nebula](https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/), NASA, ESA, CSA and STScI.
 - The globe uses [NASA Earth Observatory’s 2016 Black Marble](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) and the [Three.js Earth specular mask](https://threejs.org/examples/textures/planets/earth_specular_2048.jpg).
 - The lunar texture comes from [NASA Scientific Visualization Studio’s CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/), NASA/GSFC/Arizona State University.
+- The skills dial uses five orthographic projections of the same lunar map under different light angles, stored in `docs/media/sky/phases.webp`. The technology marks in `docs/media/skills.svg` are local copies of paths from [Simple Icons 15.22.0](https://github.com/simple-icons/simple-icons/tree/15.22.0/icons). The SVG symbol IDs match the original filenames.
 - The site uses self-hosted Cormorant Garamond and Manrope. Their OFL licenses are in `docs/media/fonts/`. The bundled scripts retain their license notices.
 - The social sharing image is a composition of the rendered hourglass, the site’s chart, Webb imagery, and its typefaces.
 - The archive renders the ink in three public-domain plates from Johann Bayer's *Uranometria* as gold on the night sky. The original scans are [Cygnus](https://commons.wikimedia.org/wiki/File:Uranometria_Cygnus.png), [Delphinus](https://commons.wikimedia.org/wiki/File:Uranometria_Delphinus.png) and [Ursa Major](https://commons.wikimedia.org/wiki/File:Uranometria_Ursa_Major.png). The site serves local WebP copies. Star controls and tracings are interactive overlays.

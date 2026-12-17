@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { chart } from './chart.js';
+import { initSkills } from './skills.js';
 
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
@@ -199,7 +200,7 @@ function inlinePlates({ poses, paintArticle, layout }) {
 function hoverEffects() {
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
-  for (const row of all('summary, .discipline')) {
+  for (const row of all('summary')) {
     row.addEventListener(
       'pointermove',
       (e) => {
@@ -212,81 +213,33 @@ function hoverEffects() {
 }
 
 function skills({ rotatable, motion, chime }) {
-  const rows = all('.discipline');
-  const caption = $('.skill-atlas figcaption span');
   const surface = $('.astrolabe');
   const canvas = $('#skill-model');
   const state = { yaw: 0, tilt: 0, index: 0, zoom: 0.5 };
-  let active = 0;
   let draw = () => {};
-  const narrow = matchMedia('(max-width: 740px)');
-  function select(index) {
-    if (index === active) return;
-    active = index;
-    rows.forEach((row, i) => row.setAttribute('aria-pressed', String(i === index)));
-    caption.textContent = rows[index].dataset.example;
-    gsap.to(state, {
-      index,
-      duration: motion.reduced ? 0 : 1.05,
-      ease: 'power3.inOut',
-      overwrite: 'auto',
-      onUpdate: () => draw(),
-    });
-    if (!motion.reduced && !narrow.matches) {
-      gsap.fromTo(
-        caption.parentElement,
-        { opacity: 0.5, y: 7 },
-        { opacity: 1, y: 0, duration: 0.48, overwrite: 'auto' },
-      );
-    }
-    if (narrow.matches) ScrollTrigger.refresh(true);
-  }
-  for (const [i, row] of rows.entries()) {
-    row.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse' && !narrow.matches) select(i);
-    });
-    row.addEventListener('focus', () => {
-      if (row.matches(':focus-visible')) select(i);
-    });
-    row.addEventListener('click', () => {
-      select(i);
-      if (!motion.reduced) {
-        gsap.fromTo(
-          row.querySelector('svg'),
-          { scale: 1.6, rotate: '-90deg' },
-          {
-            scale: 1,
-            rotate: '0deg',
-            duration: 0.68,
-            overwrite: 'auto',
-            ease: 'power3.out',
-            clearProps: 'transform',
-          },
-        );
-      }
-      chime(329.63 * 2 ** (i / 5), 0.7, 0.028);
-    });
-    row.addEventListener('keydown', (e) => {
-      if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
-      e.preventDefault();
-      rows[(i + rows.length + (e.key === 'ArrowUp' ? -1 : 1)) % rows.length].focus();
-    });
-  }
+  const dial = initSkills($('.skills'), {
+    motion,
+    chime,
+    refresh: () => ScrollTrigger.refresh(true),
+    turn(index) {
+      gsap.to(state, {
+        index,
+        duration: motion.reduced || motion.paused ? 0 : 0.88,
+        ease: 'power3.inOut',
+        overwrite: 'auto',
+        onUpdate: () => {
+          dial.track(state.index);
+          draw();
+        },
+      });
+    },
+  });
   const ready = import('./orrery.js')
     .then(({ initAstrolabe }) => {
       draw = initAstrolabe(canvas, state);
       surface.classList.add('live');
       const orient = $('.orient');
-      rotatable(
-        orient,
-        state,
-        () => {
-          select((active + 1) % rows.length);
-          chime(329.63 * 2 ** (active / 5), 0.8, 0.028);
-        },
-        draw,
-        0.24,
-      );
+      rotatable(orient, state, dial.advance, draw, 0.24);
       // Let the outer ring tip towards the visitor without affecting the drag angle.
       const tip = gsap.quickTo(state, 'tilt', { duration: 0.6, ease: 'power2.out', onUpdate: draw });
       orient.addEventListener('pointermove', (e) => {
@@ -516,6 +469,26 @@ export function animateChapters() {
     ease: 'power2.out',
     scrollTrigger: { trigger: '.skill-atlas', start: 'top bottom', end: 'top 29%', scrub: 0.42 },
   });
+  const phases = gsap.timeline({
+    scrollTrigger: { trigger: '#skill-browser', start: 'top 94%', end: 'top 56%', scrub: 0.28 },
+  });
+  phases
+    .fromTo(
+      '.skill-dial > svg',
+      { clipPath: 'inset(0 100% 0 0)' },
+      { clipPath: 'inset(0 0% 0 0)', duration: 1, ease: 'power1.inOut' },
+    )
+    .from(
+      '.phase img',
+      {
+        y: 9,
+        opacity: 0.12,
+        stagger: 0.12,
+        duration: 0.56,
+        ease: 'power2.out',
+      },
+      0,
+    );
   gsap.from('.history-thread i', {
     scaleX: 0,
     ease: 'none',
