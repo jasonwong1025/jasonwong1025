@@ -657,7 +657,7 @@
       <section class="about" id="about">
         <div class="section-head">
           <h2>About <em>me</em></h2>
-          <a class="out" href="resume.html"
+          <a class="out" href="resume.html" target="_blank" rel="noopener"
             >View résumé <svg aria-hidden="true"><use href="#arrow" /></svg
           ></a>
         </div>
@@ -705,18 +705,41 @@
           </div>
         </div>
       </section>
-      <section class="contact" id="contact">
+      <section class="contact" id="contact" aria-labelledby="contact-title">
         <div aria-hidden="true" class="horizon"></div>
         <div class="contact-inner">
-          <svg class="contact-star" aria-hidden="true"><use href="#star" /></svg>
-          <h2>Get in <em>touch</em></h2>
-          <p>I’m looking for a software engineering internship for my degree.</p>
-          <div class="email">
-            <a href="mailto:jiasen27826@gmail.com">jiasen27826@gmail.com</a
-            ><button class="copy" type="button">Copy</button>
+          <div class="contact-details">
+            <div class="kicker">
+              <svg class="contact-star" aria-hidden="true"><use href="#star" /></svg>
+              <span></span>Kuala Lumpur <time id="contact-time"></time>
+            </div>
+            <h2 id="contact-title">Get in <em>touch</em></h2>
+            <p>
+              I’m looking for a software engineering internship. If you’re hiring or want to talk about a
+              project, I’d love to hear from you.
+            </p>
+            <div class="email">
+              <a href="mailto:jiasen27826@gmail.com">jiasen27826@gmail.com</a>
+              <button class="copy" type="button" aria-live="polite">Copy</button>
+            </div>
+            <div class="links">
+              <a class="out" href="resume.html" target="_blank" rel="noopener"
+                >View résumé <svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <a class="out" href="media/wong-jia-sen-cv.pdf" download="Wong Jia Sen CV.pdf">
+                Download CV (PDF) <svg aria-hidden="true"><use href="#down" /></svg>
+              </a>
+            </div>
           </div>
-          <button class="write out" type="button">
-            Write a message <svg aria-hidden="true"><use href="#arrow" /></svg>
+          <button class="write" type="button" aria-haspopup="dialog" aria-controls="compose" disabled>
+            <span class="letter" aria-hidden="true">
+              <canvas class="letter-dial"></canvas>
+              <img src="media/sky/letter.webp" alt="" width="1440" height="1152" />
+              <canvas class="envelope" width="720" height="576"></canvas>
+            </span>
+            <span class="out"
+              >Write a message <svg aria-hidden="true"><use href="#arrow" /></svg
+            ></span>
           </button>
         </div>
         <footer>
@@ -753,9 +776,10 @@
     <dialog id="compose" aria-label="Write a message">
       <button class="close" type="button">Close</button>
       <form data-contact-form>
-        <h2>Write to <em>me</em></h2>
-        <label>Name<input required name="name" autocomplete="name" /></label>
-        <label>Email<input required name="email" type="email" autocomplete="email" /></label>
+        <h2>Write to <em>Jia Sen</em></h2>
+        <a href="mailto:jiasen27826@gmail.com">jiasen27826@gmail.com</a>
+        <label>Your name<input required name="name" autocomplete="name" /></label>
+        <label>Your email<input required name="email" type="email" autocomplete="email" /></label>
         <label>Message<textarea required name="message" rows="3"></textarea></label>
         <div data-turnstile></div>
         <p role="status" data-turnstile-status></p>

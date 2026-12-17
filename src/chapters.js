@@ -315,6 +315,100 @@ function skills({ rotatable, motion, chime }) {
   return ready;
 }
 
+// The poster is rendered from the closed model. Keep the button independent
+// of WebGL so that losing a context never disables the contact form.
+async function letter(motion) {
+  const button = $('.write');
+  const surface = $('.letter');
+  const canvas = $('.envelope');
+  const dial = $('.letter-dial');
+  const state = { open: 0, px: 0, py: 0 };
+  new ResizeObserver(() => chart(dial)).observe(dial);
+  canvas.addEventListener('webglcontextlost', () => surface.classList.remove('live'));
+  try {
+    const [{ initLetter }] = await Promise.all([
+      import('./orrery.js'),
+      document.fonts.load('italic 400 94px Cormorant'),
+    ]);
+    const draw = initLetter(canvas, state);
+    surface.classList.add('live');
+    const media = gsap.matchMedia();
+    media.add('(hover: hover) and (prefers-reduced-motion: no-preference)', () => {
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      const lean = (key) =>
+        gsap.quickTo(state, key, { duration: 0.52, ease: 'power2.out', onUpdate: draw });
+      const x = lean('px');
+      const y = lean('py');
+      let over = false;
+      function reveal() {
+        const open = over || button.matches(':focus-visible');
+        if (!over) {
+          x(0);
+          y(0);
+        }
+        gsap.to(state, {
+          open: open ? 1 : 0,
+          duration: motion.paused ? 0 : open ? 0.94 : 0.7,
+          ease: 'power1.inOut',
+          overwrite: 'auto',
+          onUpdate: draw,
+        });
+      }
+      button.addEventListener(
+        'pointerenter',
+        (event) => {
+          if (event.pointerType !== 'mouse') return;
+          over = true;
+          reveal();
+        },
+        options,
+      );
+      button.addEventListener(
+        'pointerleave',
+        () => {
+          over = false;
+          reveal();
+        },
+        options,
+      );
+      button.addEventListener(
+        'pointermove',
+        (event) => {
+          if (!over || motion.paused) return;
+          const box = button.getBoundingClientRect();
+          x(((event.clientX - box.left) * 2) / box.width - 1);
+          y(((event.clientY - box.top) * 2) / box.height - 1);
+        },
+        options,
+      );
+      button.addEventListener('focus', reveal, options);
+      button.addEventListener('blur', reveal, options);
+      return () => {
+        controller.abort();
+        gsap.killTweensOf(state);
+        Object.assign(state, { open: 0, px: 0, py: 0 });
+        draw();
+      };
+    });
+    media.add('(hover: none) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(
+        state,
+        { open: 0 },
+        {
+          open: 1,
+          ease: 'none',
+          onUpdate: draw,
+          scrollTrigger: { trigger: surface, start: 'top 88%', end: 'clamp(center 60%)', scrub: 0.34 },
+        },
+      );
+      return draw;
+    });
+  } catch (error) {
+    console.warn('Displaying the sealed letter.', error);
+  }
+}
+
 export function initChapters(controls) {
   const instrument = atlas();
   const media = gsap.matchMedia();
@@ -333,7 +427,7 @@ export function initChapters(controls) {
     '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
     hoverEffects,
   );
-  return [instrument.ready, skills(controls)];
+  return [instrument.ready, skills(controls), letter(controls.motion)];
 }
 
 export function animateChapters() {
@@ -427,17 +521,30 @@ export function animateChapters() {
     ease: 'none',
     scrollTrigger: { trigger: '.history', start: 'top 87%', end: 'bottom 71%', scrub: 0.28 },
   });
+  gsap.from('.letter-dial', {
+    rotation: -52,
+    ease: 'power1.out',
+    scrollTrigger: { trigger: '.write', start: 'top bottom', end: 'clamp(center 48%)', scrub: 0.5 },
+  });
+  gsap.from('.write', {
+    y: 86,
+    scale: 0.82,
+    rotation: -12,
+    opacity: 0,
+    ease: 'power2.out',
+    scrollTrigger: { trigger: '.write', start: 'top 96%', end: 'clamp(center 60%)', scrub: 0.35 },
+  });
   gsap.from('.horizon', {
-    yPercent: 12,
+    y: 110,
     opacity: 0.1,
     ease: 'power1.out',
     scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom bottom', scrub: 0.4 },
   });
-  gsap.from('.contact-inner > :not(.contact-star)', {
+  gsap.from('.contact-details > *', {
     y: 48,
     opacity: 0.1,
     stagger: 0.14,
     ease: 'power1.out',
-    scrollTrigger: { trigger: '.contact', start: 'top 90%', end: 'bottom bottom', scrub: 0.3 },
+    scrollTrigger: { trigger: '.contact-details', start: 'top 92%', end: 'clamp(top 30%)', scrub: 0.3 },
   });
 }

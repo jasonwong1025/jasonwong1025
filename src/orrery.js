@@ -1,3 +1,4 @@
+import { buildLetter } from './letter.js';
 import { mountAtlas } from './atlas.js';
 import { buildAstrolabe } from './astrolabe.js';
 import * as T from 'three';
@@ -362,4 +363,7 @@ export function initCity(canvas, state) {
 }
 export function initAstrolabe(canvas, state) {
   return initMiniature(canvas, state, buildAstrolabe);
+}
+export function initLetter(canvas, state) {
+  return initMiniature(canvas, state, buildLetter);
 }

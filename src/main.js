@@ -61,7 +61,8 @@ const localTime = new Intl.DateTimeFormat('en-GB', {
   second: '2-digit',
 });
 function tick() {
-  $('#kl').textContent = localTime.format(new Date());
+  const time = localTime.format(new Date());
+  $('#kl').textContent = $('#contact-time').textContent = time;
 }
 tick();
 setInterval(tick, 1000);
@@ -334,6 +335,7 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 
 const copy = $('.copy');
+let copyReset;
 copy.onclick = async () => {
   const email = $('.email a');
   try {
@@ -347,7 +349,8 @@ copy.onclick = async () => {
     selection.addRange(range);
     copy.textContent = 'Selected';
   }
-  setTimeout(() => (copy.textContent = 'Copy'), 2000);
+  clearTimeout(copyReset);
+  copyReset = setTimeout(() => (copy.textContent = 'Copy'), 2000);
 };
 initViewer(motion);
 for (const modal of all('dialog')) {
@@ -364,7 +367,9 @@ for (const modal of all('dialog')) {
   });
 }
 let started = false;
-$('.write').onclick = () => {
+const write = $('.write');
+write.disabled = false;
+write.onclick = () => {
   $('#compose').showModal();
   if (started) return;
   started = true;

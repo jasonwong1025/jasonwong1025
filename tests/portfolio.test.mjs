@@ -1,15 +1,32 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Vector3 } from 'three';
 import { transform } from 'esbuild';
 
 const read = (file) => readFileSync(file, 'utf8');
+const pages = ['docs/index.html', 'docs/resume.html', 'docs/404.html'];
+
+test('links to separate pages and full-size media preserve the current tab', () => {
+  for (const page of pages) {
+    for (const [tag] of read(page).matchAll(/<a\b[^>]*>/g)) {
+      const href = tag.match(/\bhref="([^"]*)"/)?.[1];
+      if (/^(#|mailto:|tel:)/i.test(href) || /\sdownload\b/.test(tag)) {
+        assert.doesNotMatch(tag, /\btarget="_blank"/, page + ' ' + tag);
+        continue;
+      }
+      // The gallery sets the full-size link's href only when an image is opened.
+      assert.match(tag, /\btarget="_blank"/, page + ' ' + tag);
+      assert.match(tag, /\brel="[^"]*\bnoopener\b[^"]*"/, page + ' ' + tag);
+    }
+  }
+});
+
 test('every local asset, page and fragment resolves in the published tree', async () => {
-  const sheets = ['docs/css/portfolio.css'];
-  const files = ['docs/index.html', 'docs/resume.html', 'docs/404.html'];
-  for (const file of [...files, ...sheets]) {
+  const sheets = ['docs/css/portfolio.css', 'docs/css/resume.css'];
+  for (const file of [...pages, ...sheets]) {
     const text = read(file);
     const ids = [...text.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
     assert.equal(new Set(ids).size, ids.length, 'unique IDs in ' + file);
@@ -25,26 +42,86 @@ test('every local asset, page and fragment resolves in the published tree', asyn
       }
     }
   }
-  const css = await transform(read(sheets[0]), { loader: 'css', logLevel: 'silent' });
-  assert.deepEqual(css.warnings, []);
-  for (const name of ['carina', 'lights', 'mask', 'moon', 'hourglass', 'kuala-lumpur', 'astrolabe']) {
+  for (const sheet of sheets) {
+    const css = await transform(read(sheet), { loader: 'css', logLevel: 'silent' });
+    assert.deepEqual(css.warnings, []);
+  }
+  for (const name of [
+    'carina',
+    'lights',
+    'mask',
+    'moon',
+    'hourglass',
+    'kuala-lumpur',
+    'astrolabe',
+    'letter',
+  ]) {
     assert.ok(existsSync('docs/media/sky/' + name + '.webp'));
   }
 });
+const cv = 'media/wong-jia-sen-cv.pdf';
 test('public pages keep private contact and client material out of the copy', () => {
   for (const file of ['docs/index.html', 'docs/resume.html']) {
     const html = read(file);
-    assert.doesNotMatch(html, /\+60\d{8,}|\.pdf\b|pic_pixel|arcade_machine/);
+    const copy = html.replaceAll(`href="${cv}"`, '').replaceAll('download="Wong Jia Sen CV.pdf"', '');
+    assert.doesNotMatch(copy, /\+60\d{8,}|\.pdf\b|pic_pixel|arcade_machine/i);
     assert.match(html, /jiasen27826@gmail\.com/);
     assert.match(html, /jasonwong1025\/GammaShield/);
   }
 });
 
-// Only a drawing surface for dial textures is needed to exercise the actual
+test('the résumé and Get in touch use the original CV for printing and downloading', () => {
+  const bytes = readFileSync(join('docs', cv));
+  assert.equal(
+    createHash('sha256').update(bytes).digest('hex'),
+    'cd025f0fa4bdbacf0a69cbc221d783ca1e75f19fb05e5c1c7c25430b16d2d071',
+  );
+  const resume = read('docs/resume.html');
+  const contact = read('docs/index.html').split('id="contact"')[1].split('</section>')[0];
+  for (const html of [resume, contact]) {
+    const links = html.match(/<a\b[^>]*>/g);
+    assert.ok(
+      links.some(
+        (link) => link.includes(`href="${cv}"`) && link.includes('download="Wong Jia Sen CV.pdf"'),
+      ),
+    );
+  }
+  assert.match(contact, /href="resume\.html"/);
+  assert.match(contact, /aria-controls="compose"/);
+  assert.doesNotMatch(resume, /window\.print/);
+  assert.ok(
+    resume
+      .match(/<a\b[^>]*>/g)
+      .some(
+        (link) =>
+          link.includes(`href="${cv}"`) && link.includes('target="_blank"') && !link.includes('download'),
+      ),
+  );
+});
+
+test('the web résumé covers both pages of the CV in order', () => {
+  const html = read('docs/resume.html');
+  assert.deepEqual(
+    [...html.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]),
+    ['Professional summary', 'Work experience', 'Education', 'Technical skills', 'Projects'],
+  );
+  assert.equal(html.match(/<article>/g).length, 7);
+  assert.equal(html.match(/<dt>/g).length, 8);
+  assert.equal(html.match(/<li>/g).length, 19);
+  assert.match(html, /CodeSpace AI Technology Sdn Bhd/);
+  assert.match(html, /3\.82[\s\S]*3\.63/);
+  assert.match(
+    html,
+    /GammaShield[\s\S]*Signage Production Operations Management System[\s\S]*NextGen Fitness/,
+  );
+});
+
+// Only a drawing surface for textures is needed to exercise the actual
 // Three.js scene graph. These tests never start a browser or a WebGL context.
 const noop = () => {};
 const context = {
   fillRect: noop,
+  strokeRect: noop,
   fillText: noop,
   save: noop,
   restore: noop,
@@ -60,10 +137,43 @@ const context = {
   quadraticCurveTo: noop,
   fill: noop,
   createRadialGradient: () => ({ addColorStop: noop }),
+  createLinearGradient: () => ({ addColorStop: noop }),
 };
 globalThis.document = { createElement: () => ({ getContext: () => context }) };
 const { buildAstrolabe } = await import('../src/astrolabe.js');
 const { buildModel, buildCity } = await import('../src/orrery.js');
+
+test('the seal unlocks before the letter rises and the flap stays in frame', async () => {
+  const { buildLetter } = await import('../src/letter.js');
+  const { scene, camera, pose } = buildLetter();
+  const seal = scene.getObjectByName('Seal');
+  const lid = scene.getObjectByName('Flap');
+  const paper = scene.getObjectByName('Letter');
+  const closedY = seal.position.y;
+  pose({ open: 0.2 });
+  assert.ok(seal.position.y < closedY && !lid.rotation.x);
+  pose({ open: 0.6 });
+  assert.ok(lid.rotation.x < -Math.PI / 2 && paper.position.y === 0);
+  pose({ open: 1 });
+  assert.ok(paper.position.y > 0.9);
+  const point = new Vector3();
+  for (const open of [0, 0.24, 0.5, 0.62, 0.64, 0.75, 1]) {
+    for (const px of [-1, 1])
+      for (const py of [-1, 1]) {
+        pose({ open, px, py });
+        camera.updateMatrixWorld();
+        scene.updateMatrixWorld(true);
+        scene.traverse((node) => {
+          if (!node.isMesh) return;
+          const positions = node.geometry.attributes.position;
+          for (let i = 0; i < positions.count; i++) {
+            point.fromBufferAttribute(positions, i).applyMatrix4(node.matrixWorld).project(camera);
+            assert.ok(Math.max(Math.abs(point.x), Math.abs(point.y), Math.abs(point.z)) < 1);
+          }
+        });
+      }
+  }
+});
 
 test('turning the glass inverts the skyline and leaves the frame stationary', () => {
   const { scene, camera, pose } = buildModel([]);

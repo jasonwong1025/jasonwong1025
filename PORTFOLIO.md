@@ -5,12 +5,12 @@ GitHub Pages can serve `docs/` directly. The root README is the GitHub profile.
 - Run `npm ci` at the repository root to install dependencies.
 - Run `npm start` for a watched build at [127.0.0.1:4173](http://127.0.0.1:4173/). Reload after making changes.
 - Run `npm run build` and `npm test` before publishing. Include the generated files in `docs/bundle/` with the source changes. Tests check the local references, privacy of the public copy, and movement in the Three.js scenes. The test harness stubs the 2D dial drawing surface.
-- Edit the portfolio in `docs/index.html` and the printable CV in `docs/resume.html`. Both are independent of private PDF files. The print layout uses the browser’s print dialog.
-- Keep confidential client material and local CV originals out of the published directory.
+- Edit the portfolio in `docs/index.html` and the web résumé in `docs/resume.html`. The print and download links use `docs/media/wong-jia-sen-cv.pdf` directly. The PDF includes a phone number. When replacing it, review the personal details, update the HTML and refresh the SHA-256 in `tests/portfolio.test.mjs`.
+- Keep confidential client material and other CV copies out of the published directory.
 
 ## Interaction
 
-The loading dial in `docs/index.html` covers the site until `src/entry.js` finishes decoding images, loading fonts and preparing the four 3D scenes or their fallbacks. If an asset fails or loading takes more than 15 seconds, visitors can retry or continue manually.
+The loading dial in `docs/index.html` covers the site until `src/entry.js` finishes decoding images, loading fonts and preparing the five 3D scenes or their fallbacks. If an asset fails or loading takes more than 15 seconds, visitors can retry or continue manually.
 
 The hourglass and skyline are built in `src/orrery.js`, `src/skyline.js`, and `src/clockwork.js`. The custom materials are in `src/materials.js`. The gold chart is drawn by `src/chart.js`. `src/main.js` controls scroll progress, input, audio and the two dialogs.
 
@@ -26,7 +26,7 @@ Project content lives in the archive sections in `docs/index.html`. `src/archive
 
 The five technical skill buttons control the engraved sphere in `src/astrolabe.js`. Each button pairs a technology list with an example in its `data-example` attribute. Hover, focus, tap or use Up and Down to explore them. `src/chapters.js` handles the gallery, hover and scroll effects, and skill selection.
 
-The contact dialog loads the existing Cloudflare Turnstile and Web3Forms integration on demand. Its configuration is in `docs/js/config.js`.
+The envelope in `src/letter.js` opens on hover or keyboard focus, or on scroll for touchscreens. Its fallback is `docs/media/sky/letter.webp`. The contact dialog loads the existing Cloudflare Turnstile and Web3Forms integration on demand. Its configuration is in `docs/js/config.js`.
 
 ## Visual sources
 

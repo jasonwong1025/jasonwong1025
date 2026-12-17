@@ -1,0 +1,248 @@
+body {
+  width: min(88%, 54rem);
+  margin-inline: auto;
+  padding-bottom: 5rem;
+  line-height: 1.72;
+}
+header,
+header a,
+address,
+.row {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-wrap: wrap;
+  gap: 0.4rem clamp(14px, 3vw, 32px);
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+header a {
+  min-height: 44px;
+  gap: 0.65rem;
+  color: var(--gold);
+}
+.return {
+  margin-right: auto;
+  color: var(--paper);
+}
+.download {
+  border: 1px solid var(--gold);
+  padding: 0 1rem;
+  background: var(--gold);
+  color: var(--ink);
+}
+.download:hover {
+  background: var(--paper);
+}
+main a,
+header a:not(.download):hover {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.28em;
+}
+main a:hover {
+  text-decoration-color: currentColor;
+}
+h1 {
+  font-size: clamp(48px, 9vw, 88px);
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  margin: 0.6em 0 0.2em;
+}
+address {
+  flex-wrap: wrap;
+  gap: 0.35em 1.5em;
+  font-size: 0.9em;
+  font-style: normal;
+  color: var(--gold);
+}
+address span,
+section {
+  color: var(--soft);
+}
+section {
+  margin-top: 2.8rem;
+}
+h2 {
+  font-size: clamp(32px, 4vw, 42px);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  padding-bottom: 0.25em;
+  margin-bottom: 0.55em;
+  color: var(--gold);
+  border-bottom: 1px solid var(--line);
+}
+h3,
+strong,
+dt {
+  font-family: Manrope, sans-serif;
+  font-weight: 700;
+  color: var(--paper);
+}
+h3 {
+  font-size: 1.12em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.row {
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15em 1rem;
+}
+.row span {
+  font-size: 0.88em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+article + article {
+  margin-top: 2em;
+}
+.affiliation {
+  margin: 0.2em 0 0.65em;
+  font-size: 0.94em;
+  color: var(--gold);
+}
+strong {
+  margin-right: 0.4em;
+}
+ul {
+  padding-left: 1.18em;
+  margin: 0;
+}
+li {
+  padding-left: 0.3em;
+}
+li::marker {
+  color: var(--gold);
+}
+li + li,
+p + p {
+  margin-top: 0.4em;
+}
+dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6em 2em;
+}
+dd {
+  margin: 0;
+}
+@media screen and (max-width: 650px) {
+  body {
+    font-size: 0.94rem;
+    width: 90%;
+  }
+  header {
+    font-size: 0.8rem;
+    padding-block: 0.5rem;
+  }
+  .return img {
+    display: none;
+  }
+  .download {
+    padding-inline: 0.6em;
+    gap: 0.3em;
+  }
+  dl {
+    display: block;
+  }
+  dd + dt {
+    margin-top: 0.8em;
+  }
+}
+@media screen and (max-width: 390px) {
+  header {
+    font-size: 0.75rem;
+    column-gap: 0.7em;
+  }
+  .download svg {
+    display: none;
+  }
+}
+/* Fallback for printing the HTML with a keyboard shortcut. The header links
+   open or download the original document directly. */
+@media print {
+  @page {
+    size: letter;
+    margin: 0.65in 0.8in;
+  }
+  :root {
+    --ink: white;
+    --paper: black;
+    --soft: #171717;
+    --gold: #242424;
+    --line: #666;
+    font:
+      10.5pt/1.24 Georgia,
+      serif;
+  }
+  body {
+    width: 100%;
+    padding: 0;
+    line-height: inherit;
+  }
+  header {
+    display: none;
+  }
+  h1 {
+    font-size: 24pt;
+    text-align: center;
+    margin-top: 0;
+  }
+  address {
+    justify-content: center;
+  }
+  h2 {
+    font:
+      bold 11pt/1.3 Georgia,
+      serif;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    padding-bottom: 0.12em;
+  }
+  h3,
+  strong,
+  dt {
+    font:
+      bold 1em/1.25 Georgia,
+      serif;
+  }
+  .affiliation {
+    font-style: italic;
+    margin: 0.1em 0 0.35em;
+  }
+  section,
+  article + article {
+    margin-top: 1em;
+  }
+  .technical {
+    break-before: page;
+    margin-top: 0;
+  }
+  dl {
+    gap: 0.25em 1em;
+  }
+  li + li,
+  p + p {
+    margin-top: 0.2em;
+  }
+  h2,
+  h3,
+  .row,
+  .affiliation {
+    break-after: avoid;
+  }
+  li {
+    break-inside: avoid;
+  }
+}

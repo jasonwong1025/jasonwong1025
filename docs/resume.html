@@ -7,197 +7,213 @@
     <meta name="theme-color" content="#070e1c" />
     <link rel="icon" href="media/seal.svg" />
     <link rel="stylesheet" href="css/portfolio.css" />
-    <style>
-      body {
-        padding: 3rem 6vw 5rem;
-        margin: auto;
-        max-width: 1070px;
-      }
-      header,
-      header a,
-      header button,
-      .row,
-      .addresses {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        flex-wrap: wrap;
-      }
-      header,
-      .row {
-        justify-content: space-between;
-      }
-      header {
-        margin-bottom: 3rem;
-      }
-      header a,
-      header button,
-      .addresses a {
-        font-size: 14px;
-      }
-      button,
-      a {
-        color: var(--gold);
-        text-decoration: underline;
-        text-underline-offset: 0.25em;
-      }
-      .addresses {
-        gap: 8px 20px;
-        margin-top: 0.5rem;
-      }
-      h1 {
-        font-size: clamp(48px, 8.7vw, 100px);
-        margin: 0 0 0.25em;
-        line-height: 1.1;
-      }
-      h2 {
-        font-size: clamp(32px, 4.5vw, 46px);
-        line-height: 1.05;
-        margin: 1em 0 0.55em;
-        padding-bottom: 0.3em;
-        color: var(--gold);
-        letter-spacing: -0.04em;
-        border-bottom: 1px solid var(--line);
-      }
-      h3 {
-        font:
-          700 1.1em/1.4 Manrope,
-          sans-serif;
-      }
-      section p,
-      small {
-        color: var(--soft);
-      }
-      section p {
-        margin: 0.4em 0 1.3em;
-        max-width: 85ch;
-      }
-      .row {
-        gap: 3px;
-        align-items: baseline;
-      }
-      @media print {
-        @page {
-          size: A4;
-          margin: 14mm;
-        }
-        :root {
-          --gold: #594122;
-          --line: #958c7c;
-          --soft: #3d3d3d;
-          background: white;
-          color: black;
-          font-size: 10pt;
-          line-height: 1.4;
-        }
-        body {
-          margin: 0;
-          padding: 0;
-        }
-        header {
-          display: none;
-        }
-        h1 {
-          font-size: 36pt;
-          line-height: 1;
-        }
-        h2 {
-          font-size: 20pt;
-          margin: 0.7em 0 0.5em;
-          padding-bottom: 0.2em;
-        }
-        .addresses a,
-        small {
-          font-size: 9pt;
-        }
-        .addresses a[href^='https']:after {
-          content: ' (' attr(href) ')';
-          font-size: 8pt;
-        }
-        section p {
-          margin: 0.25em 0 0.8em;
-          max-width: none;
-        }
-        .row,
-        h2,
-        h3 {
-          break-after: avoid;
-        }
-        section p {
-          break-inside: avoid;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="css/resume.css" />
   </head>
   <body>
     <header>
-      <a href="./#about">Back to portfolio</a
-      ><button type="button" onclick="window.print()">Print or save as PDF</button>
+      <a class="return" href="./#about" target="_blank" rel="noopener">
+        <img src="media/seal.svg" width="42" height="28" alt="" /> Portfolio
+      </a>
+      <a href="media/wong-jia-sen-cv.pdf" target="_blank" rel="noopener" type="application/pdf">
+        Open PDF to print
+      </a>
+      <a class="download" href="media/wong-jia-sen-cv.pdf" download="Wong Jia Sen CV.pdf">
+        Download CV
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5" />
+        </svg>
+      </a>
     </header>
     <main>
       <h1>Wong Jia Sen</h1>
-      <p>Full-stack developer in Kuala Lumpur, Malaysia</p>
-      <div class="addresses">
+      <address>
+        <span>Kuala Lumpur</span>
         <a href="mailto:jiasen27826@gmail.com">jiasen27826@gmail.com</a>
-        <a href="https://github.com/jasonwong1025">GitHub</a>
-        <a href="https://www.linkedin.com/in/wong-jia-sen/">LinkedIn</a>
-      </div>
+        <a href="https://www.linkedin.com/in/wong-jia-sen/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://jasonwong.top/" target="_blank" rel="noopener">jasonwong.top</a>
+        <a href="https://github.com/jasonwong1025" target="_blank" rel="noopener">GitHub</a>
+      </address>
       <section>
-        <h2>Experience</h2>
-        <div class="row">
-          <h3>Full-stack developer, CodeSpace AI Technology</h3>
-          <small>Oct 2025 — Present</small>
-        </div>
+        <h2>Professional summary</h2>
         <p>
-          Designed and deployed a print and signage platform used across three warehouses and one office.
-          Built a document scanner with React Native and Expo and released it on the App Store and Google
-          Play. Develop and maintain a logistics and trucking system across web and mobile.
+          Software Engineering undergraduate at APU with over 11 months of hands-on experience as a Full
+          Stack Developer at CodeSpace AI Technology, building web, mobile, and system solutions across
+          logistics, accounting, and e-commerce. Skilled across the full stack, from front-end interfaces
+          to backend architecture, infrastructure, and databases. Currently seeking an internship to
+          fulfill degree requirements and grow further as a developer.
         </p>
-        <div class="row">
-          <h3>Software engineering intern, CodeSpace Solutions</h3>
-          <small>Sep — Oct 2025</small>
-        </div>
-        <p>Built Laravel and React landing pages and maintained WordPress stores for clients.</p>
       </section>
       <section>
-        <h2>Selected work</h2>
-        <h3><a href="https://github.com/jasonwong1025/GammaShield">GammaShield</a></h3>
-        <p>
-          Technical lead on a four-person team that placed second runner-up in the MUBA Hackathon 2026 AI
-          × Options track. Designed the architecture and built the Next.js dashboard, live exposure charts
-          and wallet review flow for a crypto options terminal on Base.
-        </p>
-        <h3>Print and signage operations</h3>
-        <p>
-          Designed a 12-state production workflow with an audit trail, WebSocket updates and barcode
-          scanning. Floor workers can hand off jobs to the next team without navigating a screen.
-        </p>
-        <h3><a href="https://github.com/jasonwong1025/capstone">NextGen Fitness</a></h3>
-        <p>
-          Co-developed a Flutter app and Flask backend for personalised workouts, meal recognition and a
-          grocery shop locator. Integrated Gemini, Google Maps and SQLite.
-        </p>
+        <h2>Work experience</h2>
+        <article>
+          <div class="row">
+            <h3>AI &amp; Software Engineering / Full Stack Developer</h3>
+            <span>Oct 2025 – Present</span>
+          </div>
+          <p class="affiliation">CodeSpace AI Technology Sdn Bhd – Kuala Lumpur</p>
+          <ul>
+            <li>
+              Acted as system architect and full stack developer for a printing &amp; signage operations
+              management system, designing the overall system architecture and workflow, and building the
+              platform end-to-end using Laravel, MySQL, and React.
+            </li>
+            <li>
+              Built and deployed a document scanner mobile application to both the App Store and Google
+              Play Store using React Native and Expo.
+            </li>
+            <li>
+              Developed and maintain an overseas logistics and trucking management system covering
+              operations tracking, using Laravel, MySQL, React, React Native, and Expo.
+            </li>
+            <li>
+              Continued developing landing page websites (Laravel, React) and maintaining e-commerce
+              websites (WordPress) for various clients.
+            </li>
+            <li>
+              Contributed to research, development, and ongoing maintenance of multiple AI-based projects.
+            </li>
+          </ul>
+        </article>
+        <article>
+          <div class="row">
+            <h3>Software Engineering Intern</h3>
+            <span>Sept 2025 – Oct 2025</span>
+          </div>
+          <p class="affiliation">CodeSpace Solutions – Kuala Lumpur</p>
+          <ul>
+            <li>Developed multiple landing page websites using Laravel and React.</li>
+            <li>Developed and maintained several e-commerce websites using WordPress.</li>
+          </ul>
+        </article>
       </section>
       <section>
         <h2>Education</h2>
-        <div class="row">
-          <h3>BSc (Hons) in Software Engineering</h3>
-          <small>Feb 2026 — Present</small>
-        </div>
-        <p>Asia Pacific University of Technology &amp; Innovation, current CGPA 3.82</p>
-        <div class="row">
-          <h3>Diploma in Information &amp; Communication Technology</h3>
-          <small>Aug 2023 — Aug 2025</small>
-        </div>
-        <p>Asia Pacific University of Technology &amp; Innovation, CGPA 3.63</p>
+        <article>
+          <div class="row">
+            <h3>Bachelor of Science (Hons) in Software Engineering</h3>
+            <span>Feb 2026 – Present</span>
+          </div>
+          <p class="affiliation">Asia Pacific University of Technology &amp; Innovation (APU)</p>
+          <p><strong>Current CGPA</strong> 3.82</p>
+          <p>
+            <strong>Relevant coursework</strong> System Development Methodologies, Programming for Data
+            Analysis, Software Architecture and Testing, Mobile App Engineering, Data Structure, Design
+            Methods
+          </p>
+        </article>
+        <article>
+          <div class="row">
+            <h3>Diploma in Information &amp; Communication Technology</h3>
+            <span>Aug 2023 – Aug 2025</span>
+          </div>
+          <p class="affiliation">Asia Pacific University of Technology &amp; Innovation (APU)</p>
+          <p><strong>CGPA</strong> 3.63</p>
+          <p>
+            <strong>Relevant coursework</strong> Programming with Python, Database Management, Responsive
+            Web Design &amp; Development, Object-Oriented Programming with Java, Network Technologies
+          </p>
+        </article>
+      </section>
+      <section class="technical">
+        <h2>Technical skills</h2>
+        <dl>
+          <dt>Programming languages</dt>
+          <dd>PHP, TypeScript, JavaScript, Dart, Java, Python, C++, C</dd>
+          <dt>Web development</dt>
+          <dd>Laravel, React, Tailwind CSS, Next.js, Node.js, HTML, CSS</dd>
+          <dt>Mobile development</dt>
+          <dd>React Native, Expo, Flutter</dd>
+          <dt>Database</dt>
+          <dd>MySQL, PostgreSQL, SQLite, Microsoft SQL Server, Firebase</dd>
+          <dt>Infrastructure &amp; DevOps</dt>
+          <dd>Nginx, Redis, Docker, Git, GitHub, CI/CD, Linux/VPS Server Management</dd>
+          <dt>CMS</dt>
+          <dd>WordPress</dd>
+          <dt>Tools &amp; IDEs</dt>
+          <dd>PyCharm, Apache NetBeans IDE, Visual Studio Code, XAMPP</dd>
+          <dt>Concepts &amp; practices</dt>
+          <dd>
+            MVC Architecture, Object-Oriented Programming, Agile Methodology, Software Testing &amp;
+            Debugging, UI/UX Design
+          </dd>
+        </dl>
       </section>
       <section>
-        <h2>Technical skills</h2>
-        <p>
-          PHP, TypeScript, JavaScript, Dart, Java, Python, C++, C, Laravel, React, Next.js, Node.js, React
-          Native, Expo, Flutter, MySQL, PostgreSQL, SQLite, Firebase, Nginx, Redis, Docker, Linux, Git and
-          CI/CD
-        </p>
+        <h2>Projects</h2>
+        <article>
+          <h3>
+            <a href="https://github.com/jasonwong1025/GammaShield" target="_blank" rel="noopener"
+              >GammaShield</a
+            >
+          </h3>
+          <p class="affiliation">Hackathon Project – MUBA Hackathon 2026, 2nd Runner Up</p>
+          <ul>
+            <li>
+              Served as Tech Leader for GammaShield, an option-risk terminal for the Base blockchain that
+              helps users understand and safely manage risk when trading crypto options, addressing the
+              difficulty of interpreting complex market-risk signals and executing trades safely in DeFi.
+            </li>
+            <li>
+              Oversaw overall system architecture and coordinated technical work across the team,
+              translating the concept into a working end-to-end product within the hackathon timeframe.
+            </li>
+            <li>
+              Built the frontend dashboard using Next.js, React, and TypeScript, featuring live
+              market-risk visualizations, dealer exposure analysis, and a wallet-reviewed trade execution
+              flow to keep users in control of every transaction.
+            </li>
+            <li>
+              Integrated wallet and blockchain functionality for real-time options data retrieval and
+              on-chain trade execution on Base.
+            </li>
+          </ul>
+        </article>
+        <article>
+          <h3>Print &amp; Signage Production Operations Management System</h3>
+          <p class="affiliation">Client Project – Confidential</p>
+          <ul>
+            <li>
+              Designed and built a multi-role print &amp; signage production operations management system
+              modeling an end-to-end job lifecycle with a 12-state status pipeline and full audit trail.
+            </li>
+            <li>
+              Deployed and actively used in production across 3 warehouses and 1 office, coordinating
+              handoffs between locations.
+            </li>
+            <li>
+              Implemented real-time Kanban boards and WebSocket-driven live updates across production,
+              printing, finishing, QC, and packing queues.
+            </li>
+            <li>
+              Built a barcode-driven scan workflow letting floor workers move items through production
+              stages without UI navigation.
+            </li>
+          </ul>
+        </article>
+        <article>
+          <h3>
+            <a href="https://github.com/jasonwong1025/capstone" target="_blank" rel="noopener"
+              >NextGen Fitness</a
+            >
+          </h3>
+          <p class="affiliation">Diploma Capstone Project</p>
+          <ul>
+            <li>
+              Co-developed an AI-powered fitness mobile app offering personalized workout plans, diet
+              recommendations, and food recognition/meal scanning, working across both Flutter (frontend)
+              and Flask (Python backend).
+            </li>
+            <li>
+              Integrated Gemini API for AI-driven recommendations and chatbot guidance, and Google Maps
+              API for a grocery shop locator feature.
+            </li>
+            <li>
+              Designed and implemented data persistence using SQLite, along with user authentication and
+              an admin dashboard for system monitoring.
+            </li>
+            <li>Contributed to system design, development, and analysis across the project lifecycle.</li>
+          </ul>
+        </article>
       </section>
     </main>
   </body>

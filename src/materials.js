@@ -249,3 +249,48 @@ export function crystal(inner, space, clock) {
     { side: inner ? T.BackSide : T.FrontSide, transparent: !inner, depthWrite: inner },
   );
 }
+
+// Each folded piece of the envelope uses its own local paper coordinates.
+// The gilt arcs share the same centre once the flap comes to rest.
+export function stationery(kind) {
+  return material(
+    `
+    uniform float panel, sealY;
+    void main() {
+      vec2 p = pos.xy;
+      vec2 q = vec2(p.x, p.y+.105);
+      float r = length(q);
+      float a = atan(q.y,q.x);
+      float edge = min(1.86-abs(p.x),1.1-abs(p.y));
+      float seam = p.y+.24-.72*abs(p.x);
+      float light = .48+.25*p.y-.14*p.x + .125*sin(p.x*3.+p.y);
+      if(panel==1.) light -= .28;
+      if(panel==2.) light += .20;
+      vec3 paper = mix(vec3(.023,.052,.115),vec3(.157,.284,.486),clamp(light,.035,1.));
+      paper += .042*(grain(pos*420.)-.5)+.021*(grain(pos*175.)-.5);
+      paper += .012*cos(184.*p.x+46.*p.y);
+      paper *= .82+.18*smoothstep(0.,.14,edge);
+      float rim = max(1.-smoothstep(.002,.008,abs(edge-.062)),
+                      1.-smoothstep(.001,.004,abs(edge-.095)));
+      float arc = min(abs(r-1.03),min(abs(r-1.075),abs(r-1.65)));
+      float ink = .5*(1.-smoothstep(.0005,.004,arc));
+      ink += .38*step(.975,r)*step(r,1.03)*smoothstep(.98,1.,cos(96.*a));
+      ink += .22*step(1.075,r)*smoothstep(.9985,1.,cos(24.*a));
+      vec2 cell = floor(p*18.);
+      float speck = length(fract(p*18.)-.5);
+      ink += step(.938,grain(vec3(cell,1.)))*(1.-smoothstep(0.,.095,speck));
+      vec3 N = normalize(n)*(gl_FrontFacing?1.:-1.);
+      vec3 foil = brass(N,normalize(eye))*.7 + vec3(.46,.37,.26);
+      vec3 col = mix(paper,foil,max(.87*rim,ink));
+      if(panel < 2.) {
+        col *= .61+.39*smoothstep(0.,.135,abs(seam));
+      }
+      float distanceToSeal = length(vec2(p.x,p.y-sealY));
+      col *= .47+.53*smoothstep(.41,.59,distanceToSeal);
+      gl_FragColor = vec4(col,1.);
+    }
+    `,
+    { panel: { value: kind }, sealY: { value: -0.105 } },
+    { side: T.DoubleSide },
+  );
+}
