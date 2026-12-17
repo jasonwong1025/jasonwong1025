@@ -10,17 +10,23 @@ GitHub Pages can serve `docs/` directly. The root README is the GitHub profile.
 
 ## Interaction
 
+The loading dial in `docs/index.html` covers the site until `src/entry.js` finishes decoding images, loading fonts and preparing the four 3D scenes or their fallbacks. If an asset fails or loading takes more than 15 seconds, visitors can retry or continue manually.
+
 The hourglass and skyline are built in `src/orrery.js`, `src/skyline.js`, and `src/clockwork.js`. The custom materials are in `src/materials.js`. The gold chart is drawn by `src/chart.js`. `src/main.js` controls scroll progress, input, audio and the two dialogs.
 
-Drag any miniature horizontally to rotate. Click the glass to flip it, the armillary sphere to cycle through skills, or the city to turn it by a quarter turn. Keyboard users can focus a model and use the arrow keys, Home to reset the angle, and Space or Enter to activate it. The clock uses UTC+8. Audio is opt-in. Reduced motion disables automatic rotation and scroll effects. If WebGL fails, the site keeps the stills rendered from the same geometry in `docs/media/sky/`.
+Drag the hourglass, armillary sphere or city horizontally to rotate it. Click the glass to flip it, the sphere to cycle through skills, or the city to turn it by a quarter turn. Keyboard users can focus these models and use the arrow keys, Home to reset the angle, and Space or Enter to activate them. The clock uses UTC+8. Audio is opt-in. Reduced motion disables automatic rotation and scroll effects. If WebGL fails, the site keeps the stills rendered from the same geometry in `docs/media/sky/`.
 
-On large screens the two project stories share a sticky display. The star follows scroll progress and the iris completes on either side of the halfway mark. The numbered links jump to each project. Hovering the screenshot magnifies its pixels, and activating it opens the full picture. Narrow screens and reduced motion keep the pictures in their own articles.
+The celestial scroll in `src/atlas.js` shares the hourglass’s brasswork and Earth and Moon textures. Its two rollers unfurl each screenshot at the original aspect ratio. The sticky display turns to show a compass rose between projects, and the numbered links jump to each one. Narrow layouts unroll a chart inside each article. Reduced motion keeps both charts open. If WebGL fails, the original screenshots remain available.
+
+`src/interaction.js` controls the compass pointer and gallery. Click a project screen, team photograph, award slide or certificate to open the gallery. Swipe or use the arrow keys to browse, hover for magnification, or follow the full-size link.
 
 The five technical skill buttons control the engraved sphere in `src/astrolabe.js`. Each button pairs a technology list with an example in its `data-example` attribute. Hover, focus, tap or use Up and Down to explore them. `src/chapters.js` handles the gallery, hover and scroll effects, and skill selection.
 
 The contact dialog loads the existing Cloudflare Turnstile and Web3Forms integration on demand. Its configuration is in `docs/js/config.js`.
 
 ## Visual sources
+
+The event images in `docs/media/events/` include the supplied Team HTL photograph, MUBA award slide, MUBA certificate rendered from the PDF and SDC preliminary-round participation certificate for Quora Chat.
 
 The glass, mechanical frame, dial, particles, orbital path and miniature buildings are original geometry and effects. The website uses no footage from the reference clip.
 

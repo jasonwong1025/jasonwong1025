@@ -27,7 +27,7 @@ export function hoop(root, r, d, m, ...p) {
 export function rod(root, r, h, m, ...p) {
   return mesh(root, new T.CylinderGeometry(r, r, h, r > 0.5 ? 128 : 24), m, ...p);
 }
-function disc(root, r, h, m, ...p) {
+export function disc(root, r, h, m, ...p) {
   const part = rod(root, r, h, m, ...p);
   part.rotation.x = Math.PI / 2;
   return part;
@@ -36,7 +36,7 @@ function spline(root, pts, r, m) {
   const path = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)));
   return mesh(root, new T.TubeGeometry(path, Math.max(18, pts.length * 2), r, 6, false), m);
 }
-function lathe(root, profile, m, x = 0, y = 0, z = 0) {
+export function lathe(root, profile, m, x = 0, y = 0, z = 0) {
   return mesh(
     root,
     new T.LatheGeometry(
@@ -227,7 +227,7 @@ function crown(parent, sign) {
   }
 }
 
-function polarDial(root, inner, outer, m, z) {
+export function polarDial(root, inner, outer, m, z) {
   const face = new T.RingGeometry(inner, outer, 192, 1, Math.PI * 0.5);
   const uv = face.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) uv.setXY(i, 1 - (i % 193) / 192, Math.floor(i / 193));

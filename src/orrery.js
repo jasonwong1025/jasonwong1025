@@ -1,3 +1,4 @@
+import { mountAtlas } from './atlas.js';
 import { buildAstrolabe } from './astrolabe.js';
 import * as T from 'three';
 import { shimmer, crystal, porcelain, lunar, engraving } from './materials.js';
@@ -223,6 +224,20 @@ export function buildModel([night, mask, moon, sky]) {
   return { scene, camera, pose };
 }
 
+// Both instruments use the same NASA imagery. One load supplies both scenes.
+let planetaryMaps;
+function loadPlanets() {
+  const loader = new T.TextureLoader();
+  planetaryMaps ??= Promise.all(
+    ['lights', 'mask', 'moon'].map((file) => loader.loadAsync('media/sky/' + file + '.webp')),
+  );
+  return planetaryMaps;
+}
+
+export async function initAtlas(canvas, images) {
+  return mountAtlas(canvas, images, await loadPlanets());
+}
+
 export async function initHourglass(canvas, motion) {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -230,11 +245,11 @@ export async function initHourglass(canvas, motion) {
     antialias: true,
     powerPreference: 'high-performance',
   });
-  const load = new T.TextureLoader();
-  const maps = await Promise.all(
-    ['lights', 'mask', 'moon', 'carina'].map((file) => load.loadAsync('media/sky/' + file + '.webp')),
-  );
-  const { scene, camera, pose } = buildModel(maps);
+  const [maps, sky] = await Promise.all([
+    loadPlanets(),
+    new T.TextureLoader().loadAsync('media/sky/carina.webp'),
+  ]);
+  const { scene, camera, pose } = buildModel([...maps, sky]);
   let time = 0;
   let then = performance.now(),
     frame = 0,

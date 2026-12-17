@@ -22,6 +22,37 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jasonwong.top/" />
+    <style>
+      #curtain {
+        display: none;
+      }
+      html.loading {
+        background: #070e1c;
+        overflow: hidden;
+      }
+      .loading body > :not(#curtain) {
+        visibility: hidden !important;
+      }
+      .loading #curtain,
+      #curtain.leaving {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        text-align: center;
+        color: #fff6e6;
+        background: #070e1c;
+      }
+    </style>
+    <script>
+      document.documentElement.classList.add('loading');
+      window.setTimeout(function () {
+        if (document.documentElement.classList.contains('loading'))
+          document.getElementById('recovery').hidden = false;
+      }, 15000);
+    </script>
     <link rel="icon" href="media/seal.svg" />
     <link rel="preload" href="media/sky/carina.webp" as="image" />
     <link
@@ -36,6 +67,46 @@
     <script type="module" src="bundle/main.js"></script>
   </head>
   <body>
+    <div id="curtain">
+      <div
+        class="meter"
+        role="progressbar"
+        aria-label="Loading portfolio"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <svg viewBox="0 0 240 240" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle cx="120" cy="120" r="96" opacity=".35" />
+          <circle cx="120" cy="120" r="103" stroke-width="6" stroke-dasharray="0.8 4.593" opacity=".6" />
+          <circle cx="120" cy="120" r="113" opacity=".19" />
+          <circle
+            class="arc"
+            cx="120"
+            cy="120"
+            r="113"
+            pathLength="100"
+            stroke-dasharray="100"
+            stroke-dashoffset="100"
+            transform="rotate(-90 120 120)"
+          />
+          <g class="needle">
+            <ellipse cx="120" cy="120" rx="119" ry="36" opacity=".5" />
+            <circle cx="1" cy="120" r="3" fill="currentColor" />
+          </g>
+        </svg>
+        <img src="media/seal.svg" alt="" width="84" height="56" />
+      </div>
+      <p class="loader-label">Wong Jia Sen</p>
+      <p class="loader-status">Loading &nbsp; <span>0%</span></p>
+      <div id="recovery" hidden>
+        <p>Some assets are taking longer than expected.</p>
+        <button type="button" onclick="location.reload()">Retry</button>
+        <button type="button" onclick="document.documentElement.classList.remove('loading')">
+          Continue
+        </button>
+      </div>
+    </div>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <symbol id="star" viewBox="0 0 32 32">
         <path
@@ -144,7 +215,7 @@
                   width="1536"
                   height="960"
                   alt="GammaShield options terminal"
-                  loading="lazy"
+                  loading="eager"
                 />
               </button>
             </div>
@@ -154,11 +225,10 @@
               </p>
               <h3 id="gammashield-title">GammaShield</h3>
               <p>
-                I led the technical work on a four-person team and built a dashboard that shows how a move
-                in Bitcoin could affect an options position. Traders can inspect that risk before
-                reviewing a trade in their wallet.
+                As tech lead for our four-person team, I built a dashboard that lets traders see how a
+                change in Bitcoin’s price could affect their options before they sign a trade.
               </p>
-              <p>Second runner-up in the AI × Options track.</p>
+
               <p class="stack">Next.js, TypeScript, React, Base</p>
               <div class="links">
                 <a class="out" href="https://gamma-shield.vercel.app/" target="_blank" rel="noopener"
@@ -172,6 +242,11 @@
                   >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
                 ></a>
               </div>
+              <a class="record" href="#muba">
+                <img src="media/events/team-htl.webp" width="1280" height="853" alt="" />
+                <span>Third place · AI × Options<small>Meet Team HTL</small></span>
+                <svg aria-hidden="true"><use href="#down" /></svg>
+              </a>
             </div>
           </article>
           <article class="project" id="quora-chat" aria-labelledby="quora-chat-title">
@@ -188,7 +263,7 @@
                   width="1728"
                   height="972"
                   alt="Quora Chat demo showing the customer’s WhatsApp conversation alongside the firm’s quotation inbox"
-                  loading="lazy"
+                  loading="eager"
                 />
               </button>
             </div>
@@ -198,11 +273,10 @@
               </p>
               <h3 id="quora-chat-title">Quora Chat</h3>
               <p>
-                How much would an audit cost? In our WhatsApp demo, Quora Chat asks the business owner
-                about revenue and transaction volume, then uses the firm’s pricing rules to draft a quote
-                for staff approval.
+                I was tech lead for a five-person team at APU. Our multilingual assistant turns a WhatsApp
+                enquiry into a draft quote, using the firm’s pricing rules and asking staff for approval.
               </p>
-              <p>I was tech lead on the five-person APU team that built this multilingual assistant.</p>
+
               <p class="stack">TanStack Start, TypeScript, Hono, PostgreSQL</p>
               <div class="links">
                 <a class="out" href="https://youtu.be/V8LL5Kc8StU" target="_blank" rel="noopener"
@@ -216,24 +290,94 @@
                   >GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
                 ></a>
               </div>
+              <button
+                class="record exhibit"
+                type="button"
+                aria-haspopup="dialog"
+                data-caption="SDC Hackathon 2026 · Preliminary round"
+              >
+                <img
+                  src="media/events/sdc.webp"
+                  width="2000"
+                  height="1414"
+                  alt="Wong Jia Sen’s certificate of participation in the SDC Hackathon preliminary round"
+                />
+                <span>SDC · Preliminary round<small>View certificate</small></span>
+                <svg aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
             </div>
           </article>
           <div class="gallery">
             <div class="display">
               <canvas aria-hidden="true" class="work-dial"></canvas>
-              <div class="mount"><div class="plates"></div></div>
+              <canvas id="atlas" aria-hidden="true"></canvas>
+              <div class="plates"></div>
             </div>
             <div class="picker" role="group" aria-label="Featured projects">
-              <a href="#gammashield" aria-label="Show GammaShield">01</a>
+              <a href="#gammashield" aria-label="Show GammaShield">01 <b>GammaShield</b></a>
               <span aria-hidden="true"
                 ><i
                   ><svg aria-hidden="true"><use href="#star" /></svg></i
               ></span>
-              <a href="#quora-chat" aria-label="Show Quora Chat">02</a>
+              <a href="#quora-chat" aria-label="Show Quora Chat">02 <b>Quora Chat</b></a>
             </div>
           </div>
         </div>
+        <section id="muba" class="stage-photo" aria-labelledby="team-title">
+          <button
+            class="portrait exhibit"
+            type="button"
+            aria-label="Enlarge the Team HTL photograph"
+            aria-haspopup="dialog"
+            data-caption="Team HTL · MUBA Blockchain Hackathon 2026"
+          >
+            <img
+              src="media/events/team-htl.webp"
+              width="1280"
+              height="853"
+              alt="Team HTL on stage at the MUBA Blockchain Hackathon"
+            />
+          </button>
+          <div class="result">
+            <p class="kicker">MUBA Blockchain Hackathon 2026</p>
+            <h3 id="team-title">Team <em>HTL</em></h3>
+            <p>
+              We took third place in the AI × Options track with GammaShield, earning a US$200 team prize.
+            </p>
+            <div class="documents">
+              <button
+                class="exhibit"
+                type="button"
+                aria-haspopup="dialog"
+                data-caption="Team HTL · Third place in the AI × Options track"
+              >
+                <img
+                  src="media/events/muba-result.webp"
+                  width="1755"
+                  height="1241"
+                  alt="Thetanuts prize slide for Team HTL, third place and US$200"
+                />
+                Award slide
+              </button>
+              <button
+                class="exhibit"
+                type="button"
+                aria-haspopup="dialog"
+                data-caption="MUBA Blockchain Hackathon 2026 · Certificate of appreciation"
+              >
+                <img
+                  src="media/events/muba.webp"
+                  width="1800"
+                  height="1274"
+                  alt="Wong Jia Sen’s MUBA certificate of appreciation for participating"
+                />
+                Certificate
+              </button>
+            </div>
+          </div>
+        </section>
         <div class="index">
+          <p class="kicker">More projects</p>
           <details>
             <summary><span>Print &amp; signage</span><small>Production software</small></summary>
             <div class="detail">
@@ -348,13 +492,11 @@
         </div>
         <div class="profile">
           <div class="intro">
+            <p>I’m Jia Sen, a developer based in <em>Kuala Lumpur.</em></p>
             <p>
-              I’m Jia Sen. I study software engineering at Asia Pacific University and build web and
-              mobile software at CodeSpace in Kuala Lumpur.
-            </p>
-            <p>
-              One small decision changed how the print team works. On the warehouse floor, a barcode scan
-              is enough to move a job forward.
+              I study software engineering at Asia Pacific University and build web and mobile tools at
+              CodeSpace. My favourite part is seeing someone use what I’ve built, like watching a
+              warehouse team move a job forward with one barcode scan.
             </p>
             <div class="city">
               <canvas id="city-model" aria-hidden="true"></canvas>
@@ -393,6 +535,7 @@
         </div>
       </section>
       <section class="contact" id="contact">
+        <div aria-hidden="true" class="horizon"></div>
         <div class="contact-inner">
           <svg class="contact-star" aria-hidden="true"><use href="#star" /></svg>
           <h2>Get in <em>touch</em></h2>
@@ -421,9 +564,20 @@
         </footer>
       </section>
     </main>
-    <dialog id="lightbox" aria-label="Project screenshots">
-      <button class="close" type="button" aria-label="Close screenshots">Close</button>
-      <div></div>
+    <dialog id="lightbox" aria-label="Project gallery">
+      <div class="viewer-top">
+        <span class="folio"></span>
+        <a class="original" target="_blank" rel="noopener"
+          >Full size <svg aria-hidden="true"><use href="#arrow" /></svg
+        ></a>
+        <button class="close" type="button">Close</button>
+      </div>
+      <div class="slide"></div>
+      <div class="viewer-bottom">
+        <button type="button" class="prev" aria-label="Previous image">←</button>
+        <span class="caption" aria-live="polite"></span>
+        <button type="button" class="next" aria-label="Next image">→</button>
+      </div>
     </dialog>
     <dialog id="compose" aria-label="Write a message">
       <button class="close" type="button">Close</button>

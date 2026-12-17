@@ -1,3 +1,5 @@
+import { readyForEntry, reveal } from './entry.js';
+import { initPointer, initViewer } from './interaction.js';
 import { lightSky } from './starlight.js';
 import { initChapters, animateChapters } from './chapters.js';
 import { gsap } from 'gsap';
@@ -32,7 +34,7 @@ function prepareModel() {
     document.body.classList.add('no-gl');
   };
   canvas.addEventListener('webglcontextlost', fail);
-  import('./orrery.js')
+  return import('./orrery.js')
     .then(({ initHourglass }) => initHourglass(canvas, motion))
     .then((render) => {
       draw = render;
@@ -43,7 +45,7 @@ function prepareModel() {
       console.warn('Displaying the still hourglass.', error);
     });
 }
-prepareModel();
+const heroReady = prepareModel();
 chart($('#chart'));
 lightSky($('.sky'));
 let resizeTimer;
@@ -102,7 +104,8 @@ sound.onclick = () => {
   }
 };
 document.addEventListener('click', (e) => {
-  if (e.target.closest('a,summary,.copy,.preview,.write,.close')) chime(659, 0.46, 0.024);
+  if (e.target.closest('a,summary,.copy,.preview,.write,.close,.exhibit,.next,.prev'))
+    chime(659, 0.46, 0.024);
 });
 
 function renderIfStill() {
@@ -187,38 +190,31 @@ function rotatable(surface, target, activate, update, limit = 0.4) {
 rotatable(interactive, motion, flip, renderIfStill);
 const cityState = { yaw: 0, tilt: 0, zoom: 0 };
 let drawCity = () => {};
-const loadCity = new IntersectionObserver(
-  ([entry]) => {
-    if (!entry.isIntersecting) return;
-    loadCity.disconnect();
-    const canvas = $('#city-model');
-    import('./orrery.js')
-      .then(({ initCity }) => {
-        drawCity = initCity(canvas, cityState);
-        $('.city').classList.add('live');
-        rotatable(
-          $('.spin'),
-          cityState,
-          () => {
-            chime(329.63);
-            gsap.to(cityState, {
-              yaw: cityState.yaw + Math.PI * 0.5,
-              tilt: 0,
-              duration: motion.reduced ? 0 : 1.15,
-              ease: 'power3.inOut',
-              overwrite: 'auto',
-              onUpdate: drawCity,
-            });
-          },
-          drawCity,
-          0.12,
-        );
-      })
-      .catch(() => $('.city').classList.remove('live'));
-  },
-  { rootMargin: '400px' },
-);
-loadCity.observe($('.city'));
+const canvas = $('#city-model');
+canvas.addEventListener('webglcontextlost', () => $('.city').classList.remove('live'));
+const cityReady = import('./orrery.js')
+  .then(({ initCity }) => {
+    drawCity = initCity(canvas, cityState);
+    $('.city').classList.add('live');
+    rotatable(
+      $('.spin'),
+      cityState,
+      () => {
+        chime(329.63);
+        gsap.to(cityState, {
+          yaw: cityState.yaw + Math.PI * 0.5,
+          tilt: 0,
+          duration: motion.reduced ? 0 : 1.15,
+          ease: 'power3.inOut',
+          overwrite: 'auto',
+          onUpdate: drawCity,
+        });
+      },
+      drawCity,
+      0.12,
+    );
+  })
+  .catch(() => $('.city').classList.remove('live'));
 
 window.addEventListener('pointermove', (e) => {
   if (
@@ -253,7 +249,8 @@ media.addEventListener('change', (e) => {
   pauseLabel();
 });
 
-initChapters({ rotatable, motion, chime });
+const chapterModels = initChapters({ rotatable, motion, chime });
+initPointer();
 const header = $('.header');
 const navItems = all('nav a');
 let previous;
@@ -273,19 +270,6 @@ function highlight() {
 highlight();
 window.addEventListener('scroll', highlight, { passive: true });
 gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-  if (scrollY < 10) {
-    gsap.from(['.identity .kicker', 'h1 span', 'h1 em', '.location', '.explore'], {
-      opacity: 0,
-      y: 30,
-      stagger: 0.085,
-      duration: 1.08,
-      ease: 'power3.out',
-      clearProps: 'opacity,transform',
-    });
-    gsap.from('.deck > *', { opacity: 0, duration: 1.35, delay: 0.48, clearProps: 'opacity' });
-    gsap.from(motion, { entrance: 0, duration: 1.78, ease: 'power3.out' });
-    gsap.from('#chart', { rotation: -29, opacity: 0, duration: 2.3, ease: 'power3.out' });
-  }
   // A single reversible camera move with the chart and nebula travelling at different speeds.
   const travel = gsap.timeline({
     scrollTrigger: {
@@ -369,16 +353,7 @@ copy.onclick = async () => {
   }
   setTimeout(() => (copy.textContent = 'Copy'), 2000);
 };
-const lightbox = $('#lightbox');
-for (const button of all('.preview')) {
-  button.onclick = () => {
-    const tray = lightbox.querySelector('div');
-    tray.replaceChildren(...[...button.querySelectorAll('img')].map((img) => img.cloneNode()));
-    lightbox.showModal();
-    lightbox.scrollTop = 0;
-    if (!motion.reduced) gsap.from(tray, { scale: 0.91, opacity: 0, duration: 0.5, ease: 'power3.out' });
-  };
-}
+initViewer(motion);
 for (const modal of all('dialog')) {
   modal.querySelector('.close').onclick = () => modal.close();
   modal.addEventListener('click', (event) => {
@@ -402,3 +377,24 @@ $('.write').onclick = () => {
   document.head.append(script);
   initContactForm();
 };
+
+readyForEntry([heroReady, cityReady, ...chapterModels]).then((ready) => {
+  if (!ready) return;
+  ScrollTrigger.refresh();
+  highlight();
+  if (!motion.reduced && scrollY < 10 && !location.hash.replace('#home', '')) {
+    gsap.from(['.identity .kicker', 'h1 span', 'h1 em', '.location', '.explore'], {
+      opacity: 0,
+      y: 30,
+      stagger: 0.085,
+      duration: 1.08,
+      ease: 'power3.out',
+      clearProps: 'opacity,transform',
+    });
+    gsap.from('.deck > *', { opacity: 0, duration: 1.35, delay: 0.48, clearProps: 'opacity' });
+    gsap.from(motion, { entrance: 0, duration: 1.78, ease: 'power3.out' });
+    gsap.from('#chart', { rotation: -29, opacity: 0, duration: 2.3, ease: 'power3.out' });
+  }
+
+  requestAnimationFrame(() => reveal(motion.reduced));
+});

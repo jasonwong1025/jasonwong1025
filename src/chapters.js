@@ -5,45 +5,129 @@ import { chart } from './chart.js';
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
 
-function gallery() {
+// Keep the original images and buttons as keyboard targets and as WebGL fallbacks.
+function atlas() {
+  const scene = $('.showcase');
+  const canvas = $('#atlas');
+  const pictures = all('.preview');
+  const images = pictures.map((button) => button.querySelector('img'));
+  const state = { turn: 0, open: 1, px: 0, py: 0 };
+  const copies = pictures.map((button) => {
+    const copy = document.createElement('canvas');
+    copy.setAttribute('aria-hidden', 'true');
+    button.append(copy);
+    return copy;
+  });
+  const poses = copies.map((_, turn) => ({ turn, open: 1 }));
+  let draw;
+  const paint = () => {
+    if (draw && scene.classList.contains('tracking')) draw(state);
+  };
+  const paintArticle = (i) => {
+    if (draw && !scene.classList.contains('tracking')) draw(poses[i], copies[i]);
+  };
+  function layout() {
+    if (!draw) return;
+    if (scene.classList.contains('tracking')) paint();
+    else poses.forEach((_, i) => paintArticle(i));
+  }
+  canvas.addEventListener('webglcontextlost', () => {
+    draw = null;
+    scene.classList.remove('modelled');
+  });
+  const ready = Promise.all([
+    import('./orrery.js'),
+    ...images.map((image) => Promise.resolve().then(() => image.decode())),
+  ])
+    .then(async ([models]) => {
+      draw = await models.initAtlas(canvas, images);
+      scene.classList.add('modelled');
+      layout();
+      new ResizeObserver(layout).observe(scene);
+    })
+    .catch((error) => {
+      scene.classList.remove('modelled');
+      console.warn('Using the original project screenshots.', error);
+    });
+  return { ready, state, paint, layout, poses, paintArticle };
+}
+
+function gallery({ state, paint, layout }, motion) {
   const showcase = $('.showcase');
   const homes = all('.art');
   const pictures = all('.preview');
   const links = all('.picker a');
   const dial = $('.work-dial');
+  const display = $('.display');
   showcase.classList.add('tracking');
   $('.plates').append(...pictures);
   chart(dial);
-  const observer = new ResizeObserver(() => chart(dial));
-  observer.observe($('.display'));
-
-  // The star follows scroll exactly. The iris always finishes opening or closing,
-  // even if the reader stops with the two articles equally visible.
-  const iris = gsap
-    .timeline({ paused: true, defaults: { ease: 'power2.inOut' } })
-    .fromTo(
-      pictures[1],
-      { clipPath: 'circle(0% at 78% 67%)' },
-      { clipPath: 'circle(115% at 78% 67%)', duration: 0.85 },
-      0,
-    )
-    // The demo is 16:9, the dashboard 16:10. Fit both without cropping the UI.
-    .to('.mount', { height: '90%', top: '5%', duration: 0.85 }, 0)
-    .to('.mount', { rotationY: -7, rotationX: 3, scale: 0.95, duration: 0.34, ease: 'power2.out' }, 0)
-    .to('.mount', { rotationY: 0, rotationX: 0, scale: 1, duration: 0.58, ease: 'power3.out' }, 0.34);
+  const observer = new ResizeObserver(() => {
+    chart(dial);
+    layout();
+  });
+  observer.observe(display);
+  // Pointer tilt and scroll can update together. Draw their combined pose once.
+  let nextFrame;
+  const queueFrame = () => {
+    nextFrame ??= requestAnimationFrame(() => {
+      nextFrame = null;
+      paint();
+    });
+  };
+  const leanX = gsap.quickTo(state, 'px', { duration: 0.6, ease: 'power2.out', onUpdate: queueFrame });
+  const leanY = gsap.quickTo(state, 'py', { duration: 0.6, ease: 'power2.out', onUpdate: queueFrame });
+  function orient(e) {
+    if (e.pointerType !== 'mouse' || motion.paused) return;
+    const rect = display.getBoundingClientRect();
+    leanX((2 * (e.clientX - rect.left)) / rect.width - 1);
+    leanY((2 * (e.clientY - rect.top)) / rect.height - 1);
+  }
+  function reset() {
+    leanX(0);
+    leanY(0);
+  }
+  display.addEventListener('pointermove', orient);
+  display.addEventListener('pointerleave', reset);
+  // Ease through two half-turns. The compass faces the visitor briefly at
+  // the midpoint while the second chart winds onto the other side.
+  const turnEase = (t) => t - (0.94 * Math.sin(4 * Math.PI * t)) / (4 * Math.PI);
+  let visible = -1;
+  function selectPicture(index) {
+    if (visible === index) return;
+    visible = index;
+    pictures.forEach((picture, i) => {
+      picture.inert = index !== i;
+    });
+  }
+  const spin = gsap.fromTo(
+    state,
+    { turn: 0 },
+    {
+      turn: 1,
+      duration: 1.65,
+      ease: turnEase,
+      paused: true,
+      onUpdate() {
+        if (!showcase.classList.contains('modelled')) return;
+        selectPicture(state.turn < 0.5 ? 0 : 1);
+        queueFrame();
+      },
+    },
+  );
   let active = -1;
   function show(self, immediate = false) {
     const index = self.progress >= 0.5 ? 1 : 0;
     if (index === active && !immediate) return;
     active = index;
-    for (const [i, link] of links.entries()) {
+    links.forEach((link, i) => {
       if (index === i) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
-      pictures[i].inert = index !== i;
-    }
-    if (immediate) iris.progress(index).pause();
-    else if (index) iris.play();
-    else iris.reverse();
+    });
+    if (immediate || !showcase.classList.contains('modelled')) selectPicture(index);
+    if (immediate) spin.progress(index).pause();
+    else if (index) spin.play();
+    else spin.reverse();
   }
   const sweep = gsap.timeline({
     defaults: { ease: 'none' },
@@ -52,56 +136,64 @@ function gallery() {
       start: 'center 53%',
       endTrigger: homes[1].closest('.project'),
       end: 'center 53%',
-      scrub: 0.22,
+      scrub: 0.25,
       onUpdate: (self) => show(self),
       onRefresh: (self) => show(self, true),
     },
   });
-  sweep.to('.picker i', { left: '100%', rotation: 180 }, 0).to(dial, { rotation: 102 }, 0);
+  sweep.to('.picker i', { left: '100%', rotation: 180 }, 0).to(dial, { rotation: 110 }, 0);
   show(sweep.scrollTrigger, true);
-  gsap.from('.display', {
-    y: 54,
-    rotationX: 9,
-    rotationY: -12,
-    scale: 0.88,
-    transformPerspective: 1400,
-    ease: 'power2.out',
-    scrollTrigger: { trigger: showcase, start: 'top bottom', end: 'top 38%', scrub: 0.35 },
-  });
+  gsap.fromTo(
+    state,
+    { open: 0.08 },
+    {
+      open: 1,
+      ease: 'power2.out',
+      onUpdate: queueFrame,
+      scrollTrigger: { trigger: showcase, start: 'top 98%', end: 'top 31%', scrub: 0.45 },
+    },
+  );
+  layout();
   return () => {
+    cancelAnimationFrame(nextFrame);
     observer.disconnect();
-    for (const [i, home] of homes.entries()) {
+    display.removeEventListener('pointermove', orient);
+    display.removeEventListener('pointerleave', reset);
+    homes.forEach((home, i) => {
       pictures[i].inert = false;
       home.append(pictures[i]);
       links[i].removeAttribute('aria-current');
-    }
+    });
     showcase.classList.remove('tracking');
+    layout();
   };
 }
-
-function inlinePlates() {
+function inlinePlates({ poses, paintArticle, layout }) {
   for (const [i, art] of all('.art').entries()) {
+    const range = { trigger: art, start: 'top bottom', end: 'center 62%', scrub: 0.24 };
+    // Unroll each chart independently. The two buttons share one renderer
+    // and retain their last frames while the charts are fully open.
     gsap.fromTo(
-      art.querySelector('.preview'),
+      poses[i],
+      { open: 0.3, turn: 0.5 },
       {
-        rotationY: i ? 12 : -12,
-        rotationX: 8,
-        scale: 0.87,
-        y: 32,
-        transformPerspective: 1100,
-        clipPath: 'inset(8% 0% 8% 0%)',
-      },
-      {
-        rotationY: 0,
-        rotationX: 0,
-        scale: 1,
-        y: 0,
-        clipPath: 'inset(-40% -30% -40% -30%)',
-        ease: 'power2.out',
-        scrollTrigger: { trigger: art, start: 'top bottom', end: 'center 62%', scrub: 0.24 },
+        open: 1,
+        turn: i,
+        ease: 'power1.inOut',
+        onUpdate: () => paintArticle(i),
+        scrollTrigger: { ...range },
       },
     );
+    gsap.fromTo(
+      art.querySelector('.preview'),
+      { scale: 0.93, y: 32 },
+      { scale: 1, y: 0, ease: 'power2.out', scrollTrigger: range },
+    );
   }
+  return () => {
+    poses.forEach((pose, turn) => Object.assign(pose, { open: 1, turn }));
+    layout();
+  };
 }
 
 function hoverEffects() {
@@ -116,49 +208,7 @@ function hoverEffects() {
       options,
     );
   }
-  const lenses = [];
-  for (const button of all('.preview')) {
-    const img = button.querySelector('img');
-    const lens = document.createElement('span');
-    lens.className = 'loupe';
-    lens.setAttribute('aria-hidden', 'true');
-    button.append(lens);
-    lenses.push(lens);
-    const hide = () => lens.classList.remove('visible');
-    button.addEventListener(
-      'pointermove',
-      (e) => {
-        if (e.pointerType !== 'mouse' || !img.naturalWidth || button.inert) return hide();
-        const { width: w, height: h, left, top } = button.getBoundingClientRect();
-        const x = e.clientX - left,
-          y = e.clientY - top;
-        // Account for letterboxing when the demo recording and frame differ in aspect.
-        const fit = Math.min(w / img.naturalWidth, h / img.naturalHeight);
-        const width = img.naturalWidth * fit,
-          height = img.naturalHeight * fit;
-        const u = x - (w - width) / 2,
-          v = y - (h - height) / 2;
-        if (u < 0 || u > width || v < 0 || v > height) return hide();
-        const r = lens.offsetWidth / 2;
-        const zoom = 2.12;
-        const style = lens.style;
-        style.backgroundImage = 'url("' + img.src + '")';
-        style.backgroundSize = width * zoom + 'px ' + height * zoom + 'px';
-        style.backgroundPosition = r - u * zoom + 'px ' + (r - v * zoom) + 'px';
-        style.setProperty('--x', x - r + 'px');
-        style.setProperty('--y', y - r + 'px');
-        lens.classList.add('visible');
-      },
-      options,
-    );
-    for (const event of ['pointerleave', 'pointerdown', 'pointercancel'])
-      button.addEventListener(event, hide, options);
-    window.addEventListener('scroll', hide, { ...options, passive: true });
-  }
-  return () => {
-    listeners.abort();
-    lenses.forEach((lens) => lens.remove());
-  };
+  return () => listeners.abort();
 }
 
 function skills({ rotatable, motion, chime }) {
@@ -222,41 +272,33 @@ function skills({ rotatable, motion, chime }) {
       rows[(i + rows.length + (e.key === 'ArrowUp' ? -1 : 1)) % rows.length].focus();
     });
   }
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      import('./orrery.js')
-        .then(({ initAstrolabe }) => {
-          draw = initAstrolabe(canvas, state);
-          surface.classList.add('live');
-          const orient = $('.orient');
-          rotatable(
-            orient,
-            state,
-            () => {
-              select((active + 1) % rows.length);
-              chime(329.63 * 2 ** (active / 5), 0.8, 0.028);
-            },
-            draw,
-            0.24,
-          );
-          // Let the outer ring tip towards the visitor without affecting the drag angle.
-          const tip = gsap.quickTo(state, 'tilt', { duration: 0.6, ease: 'power2.out', onUpdate: draw });
-          orient.addEventListener('pointermove', (e) => {
-            if (e.pointerType !== 'mouse' || e.buttons || motion.reduced || motion.paused) return;
-            const bounds = orient.getBoundingClientRect();
-            tip(((e.clientY - bounds.top) / bounds.height - 0.5) * 0.25);
-          });
-          orient.addEventListener('pointerleave', (e) => {
-            if (e.pointerType === 'mouse' && !e.buttons && !motion.reduced) tip(0);
-          });
-        })
-        .catch(() => surface.classList.remove('live'));
-    },
-    { rootMargin: '450px' },
-  );
-  observer.observe(surface);
+  const ready = import('./orrery.js')
+    .then(({ initAstrolabe }) => {
+      draw = initAstrolabe(canvas, state);
+      surface.classList.add('live');
+      const orient = $('.orient');
+      rotatable(
+        orient,
+        state,
+        () => {
+          select((active + 1) % rows.length);
+          chime(329.63 * 2 ** (active / 5), 0.8, 0.028);
+        },
+        draw,
+        0.24,
+      );
+      // Let the outer ring tip towards the visitor without affecting the drag angle.
+      const tip = gsap.quickTo(state, 'tilt', { duration: 0.6, ease: 'power2.out', onUpdate: draw });
+      orient.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || e.buttons || motion.reduced || motion.paused) return;
+        const bounds = orient.getBoundingClientRect();
+        tip(((e.clientY - bounds.top) / bounds.height - 0.5) * 0.25);
+      });
+      orient.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse' && !e.buttons && !motion.reduced) tip(0);
+      });
+    })
+    .catch(() => surface.classList.remove('live'));
   canvas.addEventListener('webglcontextlost', () => surface.classList.remove('live'));
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     gsap.fromTo(
@@ -270,9 +312,11 @@ function skills({ rotatable, motion, chime }) {
       },
     );
   });
+  return ready;
 }
 
 export function initChapters(controls) {
+  const instrument = atlas();
   const media = gsap.matchMedia();
   media.add(
     {
@@ -281,15 +325,15 @@ export function initChapters(controls) {
     },
     ({ conditions }) => {
       if (!conditions.motion) return;
-      if (conditions.wide) return gallery();
-      inlinePlates();
+      if (conditions.wide) return gallery(instrument, controls.motion);
+      return inlinePlates(instrument);
     },
   );
   media.add(
     '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
     hoverEffects,
   );
-  skills(controls);
+  return [instrument.ready, skills(controls)];
 }
 
 export function animateChapters() {
@@ -299,6 +343,15 @@ export function animateChapters() {
     scrollTrigger: { start: 0, end: 'max', scrub: true },
   });
   for (const head of all('.section-head')) {
+    gsap.fromTo(
+      head,
+      { '--sweep': '-1%' },
+      {
+        '--sweep': '124%',
+        ease: 'none',
+        scrollTrigger: { trigger: head, start: 'top 85%', end: 'top 10%', scrub: 0.35 },
+      },
+    );
     gsap.fromTo(
       head.children,
       { opacity: 0, y: 42, clipPath: 'inset(0% -5% 85% -5%)' },
@@ -329,10 +382,50 @@ export function animateChapters() {
       scrollTrigger: { trigger: row, start: 'top 99%', end: 'top 77%', scrub: 0.23 },
     });
   }
+
+  const stage = $('.stage-photo');
+  gsap.fromTo(
+    '.portrait img',
+    { scale: 1.13, yPercent: -3 },
+    {
+      scale: 1.02,
+      yPercent: 0,
+      ease: 'none',
+      scrollTrigger: { trigger: stage, start: 'top bottom', end: 'bottom 26%', scrub: 0.38 },
+    },
+  );
+  gsap.fromTo(
+    '.portrait',
+    { clipPath: 'inset(8% 16% 8% 16%)' },
+    {
+      clipPath: 'inset(0% 0% 0% 0%)',
+      ease: 'power2.out',
+      scrollTrigger: { trigger: stage, start: 'top 95%', end: 'top 25%', scrub: 0.4 },
+    },
+  );
+  gsap.from('.result > *', {
+    y: 35,
+    opacity: 0,
+    stagger: 0.15,
+    ease: 'power2.out',
+    scrollTrigger: { trigger: '.result', start: 'top 96%', end: 'top 48%', scrub: 0.32 },
+  });
+  gsap.from('.astrolabe', {
+    scale: 0.72,
+    rotation: -22,
+    ease: 'power2.out',
+    scrollTrigger: { trigger: '.skill-atlas', start: 'top bottom', end: 'top 29%', scrub: 0.42 },
+  });
   gsap.from('.history-thread i', {
-    scaleY: 0,
+    scaleX: 0,
     ease: 'none',
-    scrollTrigger: { trigger: '.history', start: 'top 68%', end: 'bottom 56%', scrub: 0.28 },
+    scrollTrigger: { trigger: '.history', start: 'top 87%', end: 'bottom 71%', scrub: 0.28 },
+  });
+  gsap.from('.horizon', {
+    yPercent: 12,
+    opacity: 0.1,
+    ease: 'power1.out',
+    scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom bottom', scrub: 0.4 },
   });
   gsap.from('.contact-inner > :not(.contact-star)', {
     y: 48,
