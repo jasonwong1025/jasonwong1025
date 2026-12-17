@@ -269,12 +269,80 @@ nav a[aria-current]:after {
   inset: 0;
 }
 .sky {
+  container-type: size;
+  overflow: clip;
   background: radial-gradient(ellipse 51% 68% at 72% 53%, #233857 2%, #101e34 58%, #050b18);
   z-index: -2;
 }
 .sky:before,
 .sky:after {
   content: '';
+}
+/* Match the photograph's centered cover crop and overscan. */
+.starlight {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 172.71157cqh);
+  aspect-ratio: 2000 / 1158;
+  transform: translate(-50%, -50%) scale(1.03);
+  pointer-events: none;
+  z-index: 1;
+}
+.starlight i {
+  position: absolute;
+  translate: -50% -50%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  color: #cde6ff;
+  background: #fffdf2;
+  box-shadow:
+    0 0 4px 1px currentColor,
+    0 0 10px currentColor;
+  animation: starlight ease-in-out infinite;
+  opacity: 0;
+}
+.starlight i:nth-child(3n + 2) {
+  color: #ffe1af;
+}
+.starlight i:nth-child(-n + 8) {
+  width: 3px;
+  height: 3px;
+  box-shadow:
+    0 0 5px 2px currentColor,
+    0 0 16px 3px currentColor;
+}
+.starlight i:nth-child(-n + 8):before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  background:
+    linear-gradient(transparent, currentColor, transparent) center/1px 100% no-repeat,
+    linear-gradient(90deg, transparent, currentColor, transparent) center/100% 1px no-repeat;
+}
+.still .starlight i {
+  animation-play-state: paused;
+}
+@keyframes starlight {
+  0%,
+  100% {
+    opacity: 0.04;
+    transform: scale(0.58);
+  }
+  22% {
+    opacity: 0.32;
+    transform: scale(0.83);
+  }
+  44%,
+  85% {
+    opacity: 0.07;
+    transform: scale(0.64);
+  }
+  65% {
+    opacity: 0.93;
+    transform: scale(1.24);
+  }
 }
 .sky:before {
   background: url(../media/sky/carina.webp) center/cover;

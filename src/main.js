@@ -1,3 +1,4 @@
+import { lightSky } from './starlight.js';
 import { initChapters, animateChapters } from './chapters.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -44,6 +45,7 @@ function prepareModel() {
 }
 prepareModel();
 chart($('#chart'));
+lightSky($('.sky'));
 let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
@@ -235,6 +237,7 @@ window.addEventListener('pointermove', (e) => {
 function pauseLabel() {
   const off = motion.paused || motion.reduced;
   pause.classList.toggle('paused', off);
+  $('.sky').classList.toggle('still', off);
   pause.title = off ? 'Play motion' : 'Pause motion';
   pause.setAttribute('aria-label', pause.title);
 }

@@ -156,3 +156,20 @@ test('the five skills give the sphere distinct poses within its square canvas', 
   }
   assert.equal(signatures.size, 5);
 });
+
+test('stardust glints independently and holds its brightness when time pauses', () => {
+  const { scene, pose } = buildModel([]);
+  const dust = scene.getObjectByName('Stardust');
+  assert.ok(dust.material.vertexColors);
+  function brightness(time) {
+    pose({ zoom: 0, turn: 0, yaw: 0, tilt: 0, entrance: 1, px: 0, py: 0 }, time, 0);
+    const colors = dust.geometry.getAttribute('color');
+    return Array.from({ length: colors.count }, (_, i) => colors.getW(i));
+  }
+  const start = brightness(0);
+  const later = brightness(1);
+  assert.ok(later.every((alpha) => alpha > 0 && alpha <= 1));
+  assert.ok(later.some((alpha, i) => alpha > start[i] + 0.5));
+  assert.ok(later.some((alpha, i) => alpha < start[i] - 0.5));
+  assert.deepEqual(brightness(1), later);
+});

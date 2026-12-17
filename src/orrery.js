@@ -168,7 +168,13 @@ export function buildModel([night, mask, moon, sky]) {
   makeBulbs(bulbs, sky, clock);
   const orbit = planet(bulbs, night, mask, moon);
   const fall = grains(bulbs);
-  const dust = particles(scene, 1120, 0.047, 0xffd799, 0.58);
+  const dust = particles(scene, 1120, 0.047, 0xffd799, 0.94);
+  // Per-particle alpha shares the model clock, so pausing freezes the glints too.
+  const glow = new T.BufferAttribute(new Float32Array(dust.attr.count * 4).fill(1), 4);
+  glow.setUsage(T.DynamicDrawUsage);
+  dust.points.geometry.setAttribute('color', glow);
+  dust.points.material.vertexColors = true;
+  dust.points.name = 'Stardust';
   const home = [];
   for (let i = 0; i < dust.coords.length; i += 3) {
     const a = Math.random() * tau,
@@ -203,10 +209,14 @@ export function buildModel([night, mask, moon, sky]) {
 
     camera.position.z = Math.max(14.75, 11.65 / camera.aspect) * (1 - 0.883 * zoom);
     for (let i = 0; i < home.length; i += 3) {
+      const n = i / 3;
+      const wave = 0.5 + 0.5 * Math.sin(time * (1.04 + (n % 29) * 0.048) + n * 2.4);
+      glow.setW(n, n % 5 === 0 ? 0.14 + 0.86 * wave ** 5 : 0.37 + 0.35 * wave);
       dust.coords[i] = home[i] + Math.cos(time * 0.19 + i) * 0.13;
       dust.coords[i + 1] = home[i + 1] + Math.sin(time * 0.33 + i) * 0.21;
       dust.coords[i + 2] = home[i + 2];
     }
+    glow.needsUpdate = true;
     dust.attr.needsUpdate = true;
     dust.points.rotation.z = time * 0.014 + zoom * 0.19;
   }
