@@ -1,6 +1,6 @@
 import { initArchive } from './archive.js';
 import { readyForEntry, reveal } from './entry.js';
-import { initPointer, initViewer } from './interaction.js';
+import { cityRotation, initPointer, initViewer } from './interaction.js';
 import { lightSky } from './starlight.js';
 import { initChapters, animateChapters } from './chapters.js';
 import { gsap } from 'gsap';
@@ -188,6 +188,7 @@ function rotatable(surface, target, activate, update, limit = 0.4) {
       onUpdate: update,
     });
   };
+  return () => held;
 }
 rotatable(interactive, motion, flip, renderIfStill);
 const cityState = { yaw: 0, tilt: 0, zoom: 0 };
@@ -198,7 +199,8 @@ const cityReady = import('./orrery.js')
   .then(({ initCity }) => {
     drawCity = initCity(canvas, cityState);
     $('.city').classList.add('live');
-    rotatable(
+    const rotation = cityRotation(cityState, drawCity);
+    const isHeld = rotatable(
       $('.spin'),
       cityState,
       () => {
@@ -209,12 +211,24 @@ const cityReady = import('./orrery.js')
           duration: motion.reduced ? 0 : 1.15,
           ease: 'power3.inOut',
           overwrite: 'auto',
-          onUpdate: drawCity,
+          onUpdate: rotation.manual,
         });
       },
-      drawCity,
+      rotation.manual,
       0.12,
     );
+    const spin = (_, elapsed) => {
+      rotation.advance(elapsed, isHeld() || motion.paused || motion.reduced || document.hidden);
+    };
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) gsap.ticker.add(spin);
+      else gsap.ticker.remove(spin);
+    });
+    visibility.observe(canvas);
+    canvas.addEventListener('webglcontextlost', () => {
+      visibility.disconnect();
+      gsap.ticker.remove(spin);
+    });
   })
   .catch(() => $('.city').classList.remove('live'));
 

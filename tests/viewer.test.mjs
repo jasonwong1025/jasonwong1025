@@ -28,20 +28,18 @@ test('the project gallery keeps captions and full-size links in sync across mous
     const node = new Element();
     node.dataset = { caption: 'photo ' + i };
     node.querySelector('img').cloneNode = () => ({ src: 'source' + i, hidden: i === 6 });
+    node.querySelectorAll = () => [node.querySelector('img')];
     return node;
   });
-  page.children.set('[data-image="gammashield"]', items[0]);
-  page.children.set('[data-image="quora-chat"]', items[4]);
-  page.children.set('.record.exhibit', items[5]);
-  page.querySelectorAll = (selector) => {
-    if (selector === '.archive .exhibit') return [items[6]];
-    assert.equal(selector, '#muba .exhibit');
-    return items.slice(1, 4);
-  };
+  page.querySelectorAll = () => items;
   globalThis.document = page;
   t.after(() => {
     delete globalThis.document;
   });
+  // The last button contains two phone screens with distinct descriptions.
+  items[6].dataset = {};
+  items[6].querySelectorAll = () =>
+    [6, 7].map((i) => ({ cloneNode: () => ({ src: 'source' + i, alt: 'photo ' + i }) }));
   initViewer({ reduced: true });
   const slide = box.querySelector('.slide');
   function check(i) {
@@ -56,14 +54,22 @@ test('the project gallery keeps captions and full-size links in sync across mous
     entry.onclick();
     check(i);
   });
+  items[6].getBoundingClientRect = () => ({ left: 100, width: 600 });
+  items[6].closest = () => true;
+  items[6].onclick({ detail: 1, clientX: 580, preventDefault() {} });
+  check(7);
+  items[6].onclick({ detail: 0, preventDefault() {} });
+  check(6);
+  box.fire('keydown', { key: 'ArrowRight' });
+  check(7);
   box.fire('keydown', { key: 'ArrowRight' });
   check(0);
   box.fire('keydown', { key: 'ArrowLeft' });
-  check(6);
+  check(7);
   box.querySelector('.next').onclick();
   check(0);
   box.querySelector('.prev').onclick();
-  check(6);
+  check(7);
   slide.fire('touchstart', { touches: [{ clientX: 150, clientY: 10 }] });
   slide.fire('touchend', { changedTouches: [{ clientX: 50, clientY: 16 }], touches: [] });
   check(0);

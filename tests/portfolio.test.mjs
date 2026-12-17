@@ -1,3 +1,4 @@
+import { projects as catalogue, selected } from '../content/projects.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -6,9 +7,15 @@ import { dirname, join } from 'node:path';
 import { Vector3 } from 'three';
 import { transform } from 'esbuild';
 import { phasePoint } from '../src/skills.js';
+import { cityRotation } from '../src/interaction.js';
 
 const read = (file) => readFileSync(file, 'utf8');
-const pages = ['docs/index.html', 'docs/resume.html', 'docs/404.html'];
+const pages = [
+  'docs/index.html',
+  'docs/resume.html',
+  'docs/404.html',
+  ...catalogue.map((p) => 'docs/projects/' + p.id + '.html'),
+];
 
 test('links to separate pages and full-size media preserve the current tab', () => {
   for (const page of pages) {
@@ -26,7 +33,7 @@ test('links to separate pages and full-size media preserve the current tab', () 
 });
 
 test('every local asset, page and fragment resolves in the published tree', async () => {
-  const sheets = ['docs/css/portfolio.css', 'docs/css/resume.css'];
+  const sheets = ['docs/css/portfolio.css', 'docs/css/resume.css', 'docs/css/project.css'];
   for (const file of [...pages, ...sheets]) {
     const text = read(file);
     const ids = [...text.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
@@ -40,6 +47,8 @@ test('every local asset, page and fragment resolves in the published tree', asyn
         const path = url.split('#')[0];
         const target = path.startsWith('/') ? join('docs', path) : join(dirname(file), path);
         assert.ok(existsSync(target), target);
+        if (url.startsWith('../#'))
+          assert.ok(read('docs/index.html').includes('id="' + url.split('#')[1] + '"'), url);
       }
     }
   }
@@ -219,17 +228,48 @@ test('the second view rotates independently and returns to its starting pose', (
   assert.ok(point(Math.PI).x < 0);
   assert.ok(point(2 * Math.PI).distanceTo(start) < 1e-6);
 });
+test('the skyline holds a dragged angle and eases back into a 90-second turn', () => {
+  const state = { yaw: 0, tilt: 0.1, zoom: 0.25 };
+  let renders = 0;
+  const rotation = cityRotation(state, () => renders++);
+  const run = (frames, dt, suspended = false) => {
+    for (let i = 0; i < frames; i++) rotation.advance(dt, suspended);
+  };
+  run(200, 10);
+  assert.ok(state.yaw > 0);
+  const start = state.yaw;
+  run(4500, 20);
+  assert.ok(Math.abs(state.yaw - start - 2 * Math.PI) < 1e-9);
+
+  state.yaw = -0.75;
+  rotation.manual();
+  const before = renders;
+  run(250, 20, true);
+  run(75, 10);
+  assert.equal(renders, before);
+  assert.deepEqual(state, { yaw: -0.75, tilt: 0.1, zoom: 0.25 });
+  run(60, 10);
+  const halfway = state.yaw;
+  run(60, 10);
+  assert.ok(halfway > -0.75 && halfway + 0.75 < state.yaw - halfway);
+  const released = state.yaw;
+  rotation.manual();
+  run(75, 10);
+  assert.equal(state.yaw, released);
+});
 test('project navigation matches the screenshots', () => {
   const html = read('docs/index.html');
   const projects = [...html.matchAll(/data-image="([^"]+)"/g)].map(([, id]) => id);
-  assert.deepEqual(projects, ['gammashield', 'quora-chat']);
+  assert.deepEqual(projects, selected);
   const picker = html.split('class="picker"')[1].split('</div>')[0];
   assert.deepEqual(
     [...picker.matchAll(/<a\s+href="#([^"]+)"/g)].map(([, id]) => id),
-    projects,
+    [...html.matchAll(/<article class="project" id="([^"]+)"/g)].map(([, id]) => id),
   );
   for (const id of projects) {
-    assert.ok(html.includes('src="media/work/' + id + '.webp"'));
+    const project = catalogue.find((p) => p.id === id);
+    const button = html.split('data-image="' + id + '"')[1].split('</button>')[0];
+    assert.ok(button.includes('src="media/' + project.images[0].src + '"'));
   }
   assert.match(html, /github\.com\/jasonwong1025\/quora-chat/);
   assert.match(html, /youtu\.be\/V8LL5Kc8StU/);
@@ -317,10 +357,10 @@ test('stardust glints independently and holds its brightness when time pauses', 
   assert.deepEqual(brightness(1), later);
 });
 
-test('the celestial scroll winds without stretching either screenshot or clipping the mechanism', async () => {
+test('the celestial scroll winds without stretching images or clipping the mechanism', async () => {
   const { buildAtlas } = await import('../src/atlas.js');
   const { Texture } = await import('three');
-  const screens = [new Texture(), new Texture()];
+  const screens = [10, 9, 10].map((height) => new Texture({ width: 16, height }));
   const { scene, camera, pose } = buildAtlas(screens);
   const screen = scene.getObjectByName('Project chart');
   const p = new Vector3();
@@ -331,19 +371,23 @@ test('the celestial scroll winds without stretching either screenshot or clippin
     [0.5, 1, 0, 0],
     [0.8, 1, -1, 1],
     [1, 1, 1, 1],
+    [1.2, 1, 1, -1],
+    [1.5, 1, 0, 0],
+    [1.8, 1, -1, 1],
+    [2, 1, 1, -1],
   ]) {
     pose({ turn, open, px, py });
     camera.updateMatrixWorld();
     scene.updateMatrixWorld(true);
-    assert.equal(screen.material.map, screens[turn >= 0.5 ? 1 : 0]);
+    assert.equal(screen.material.map, screens[Math.round(turn)]);
     const { width, height } = screen.geometry.parameters;
     const scaled = screen.getWorldScale(new Vector3());
     const uv = screen.geometry.getAttribute('uv');
     const shown = 1 - 2 * uv.getX(0);
     const ratio = (width * scaled.x) / (height * scaled.y * shown);
-    assert.ok(Math.abs(ratio - (turn >= 0.5 ? 16 / 9 : 16 / 10)) < 0.00001);
-    if (open === 1 && (turn === 0 || turn === 1)) assert.equal(shown, 1);
-    if (turn === 0.5) assert.ok(shown < 0.04);
+    assert.ok(Math.abs(ratio - 16 / screens[Math.round(turn)].image.height) < 0.00001);
+    if (open === 1 && Number.isInteger(turn)) assert.equal(shown, 1);
+    if (turn % 1 === 0.5) assert.ok(shown < 0.04);
     scene.traverse((node) => {
       if (!node.isMesh) return;
       const positions = node.geometry.attributes.position;
@@ -357,15 +401,15 @@ test('the celestial scroll winds without stretching either screenshot or clippin
 
 test('the compass turns forward as the projects change and the Earth crosses to the other side', async () => {
   const { buildAtlas } = await import('../src/atlas.js');
-  const { scene, pose } = buildAtlas([{}, {}]);
+  const { scene, pose } = buildAtlas([10, 9, 10].map((height) => ({ image: { width: 16, height } })));
   const star = scene.getObjectByName('Pole star');
   const earth = scene.getObjectByName('Orbiting Earth');
   const p = new Vector3();
-  for (const turn of [0, 0.5, 1, 0.5, 0]) {
+  for (const turn of [0, 0.5, 1, 1.5, 2, 1.5, 1, 0.5, 0]) {
     pose({ turn });
     scene.updateMatrixWorld(true);
-    assert.equal(star.getWorldPosition(p).z > 0, turn === 0.5);
-    if (turn !== 0.5) assert.equal(earth.getWorldPosition(p).x > 0, turn === 0);
+    assert.equal(star.getWorldPosition(p).z > 0, turn % 1 === 0.5);
+    if (Number.isInteger(turn)) assert.equal(earth.getWorldPosition(p).x > 0, turn % 2 === 0);
   }
 });
 
@@ -398,6 +442,8 @@ test('both events have the right local material and the gallery keeps full resol
     assert.ok(muba.includes('media/events/' + path + '.webp'));
   }
   assert.equal((muba.match(/class="[^"]*exhibit"/g) || []).length, 3);
-  assert.doesNotMatch(html, /loading="lazy"|\/Users\//);
+  assert.doesNotMatch(html, /\/Users\//);
+  assert.doesNotMatch(html.split('<!-- catalog -->')[0], /loading="lazy"/);
+  for (const [tag] of html.matchAll(/<img[^>]*loading="lazy"[^>]*>/g)) assert.match(tag, /alt=""/);
   assert.ok(html.includes('class="original"'));
 });

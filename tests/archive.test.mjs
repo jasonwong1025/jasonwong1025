@@ -1,3 +1,5 @@
+import { projects, categories } from '../content/projects.mjs';
+import { filterProjects } from '../src/archive.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,36 +8,45 @@ import { chartPoints, plates } from '../src/constellations.js';
 const html = readFileSync('docs/index.html', 'utf8');
 const page = (id) => html.split('id="' + id + '"')[1].split('</section>')[0];
 
-test('the archive keeps seven projects in their own categories and client details private', () => {
-  const groups = {
-    'side-projects': ['Beacon', 'ScreenBlur'],
-    'client-work': ['Print &amp; signage', 'Document scanner'],
-    'university-projects': ['NextGen Fitness', 'Grocerly', 'APU Auto Centre'],
-  };
-  for (const [id, names] of Object.entries(groups)) {
-    const source = page(id);
-    const titles = [...source.matchAll(/<summary>\s*<span>([^<]+)/g)];
-    assert.deepEqual(
-      titles.map((match) => match[1]),
-      names,
-    );
+test('every category links to its project pages and keeps private client material out', () => {
+  for (const category of categories) {
+    const members = projects.filter((p) => p.category === category.id);
+    if (!members.length) continue;
+    const source = page(category.id);
     assert.equal((source.match(/<details[^>]+\bopen\b/g) || []).length, 1);
+    assert.equal(source.match(/<summary>/g).length, members.length);
+    for (const p of members) {
+      const href = 'projects/' + p.id + '.html';
+      assert.ok(source.includes('href="' + href + '"'));
+      if (p.repo) assert.ok(source.includes('href="https://github.com/jasonwong1025/' + p.repo + '"'));
+      const project = readFileSync('docs/' + href, 'utf8');
+      for (const image of p.images || []) assert.ok(project.includes('src="../media/' + image.src + '"'));
+      assert.equal((project.match(/<figure>/g) || []).length, p.images?.length || 0);
+      assert.equal((project.match(/<li>/g) || []).length, p.notes.length);
+      assert.doesNotMatch(project, /\+60\d{8,}|pic_pixel|arcade_machine/i);
+      if (p.category === 'client-work') assert.doesNotMatch(project, /https?:\/\/github.com/);
+    }
   }
-  assert.doesNotMatch(page('client-work'), /href=|github\.com/);
-  for (const [id, repos] of [
-    ['side-projects', ['beacon', 'screen-blur']],
-    ['university-projects', ['capstone', 'mae_assignment', 'oodj-apuasc']],
-  ]) {
-    for (const repo of repos)
-      assert.ok(page(id).includes('href="https://github.com/jasonwong1025/' + repo + '"'));
-  }
+  assert.doesNotMatch(page('client-work'), /href="https?:|github\.com/);
+  for (const name of ['GammaShield', 'Quora Chat']) assert.ok(page('hackathons').includes(name));
+  assert.ok(page('university-projects').includes('Grocerly'));
   assert.ok(page('side-projects').includes('src="media/work/beacon.jpg"'));
 });
 
-test('each project has one distinct selectable star, including at a 320px viewport', () => {
-  for (const [name, plate] of Object.entries(plates)) {
-    const source = html.split('data-plate="' + name + '"')[1].split('</section>')[0];
-    assert.equal(plate.projects.length, source.match(/<details /g).length);
+test('the index combines words, technology and category across a large collection', () => {
+  const rows = Array.from({ length: 250 }, (_, i) => ({
+    category: categories[i % 4].id,
+    search: 'project ' + i + ' flutter',
+  }));
+  assert.equal(filterProjects(rows, '', '').length, 250);
+  assert.deepEqual(filterProjects(rows, 'hackathons', '  FLUTTER  245  '), [rows[245]]);
+  assert.deepEqual(filterProjects(rows, 'client-work', '245'), []);
+  assert.deepEqual(filterProjects(rows, '', 'unknown'), []);
+});
+
+test('each chart has distinct selectable stars, including at a 320px viewport', () => {
+  for (const plate of Object.values(plates)) {
+    assert.ok(plate.projects.length > 0);
     const points = chartPoints(plate);
     const linked = new Set(plate.trace.flat());
     const scale = (320 * 0.86) / 1200;
@@ -48,5 +59,35 @@ test('each project has one distinct selectable star, including at a 320px viewpo
         assert.ok(Math.hypot(u - x, v - y) * scale >= 46);
       }
     }
+  }
+});
+
+test('the 3D scroll fits three portrait screens in order and preserves a wide cover', async (t) => {
+  const { screens } = await import('../src/screens.js');
+  const wide = { naturalWidth: 1728, naturalHeight: 972 };
+  assert.equal(screens([wide]), wide);
+  const phones = Array.from({ length: 3 }, () => ({ naturalWidth: 576, naturalHeight: 1080 }));
+  const draws = [];
+  const context = {
+    createLinearGradient() {
+      return { addColorStop() {} };
+    },
+    fillRect() {},
+    strokeRect() {},
+    drawImage(...args) {
+      draws.push(args);
+    },
+  };
+  const sheet = { getContext: () => context };
+  globalThis.document = { createElement: () => sheet };
+  t.after(() => delete globalThis.document);
+  assert.equal(screens(phones), sheet);
+  assert.equal(draws.length, 3);
+  let edge = 0;
+  for (const [i, [image, x, y, w, h]] of draws.entries()) {
+    assert.equal(image, phones[i]);
+    assert.ok(x > edge && x + w < sheet.width && y > 0 && y + h < sheet.height);
+    assert.ok(Math.abs(w / h - image.naturalWidth / image.naturalHeight) < 0.001);
+    edge = x + w;
   }
 });

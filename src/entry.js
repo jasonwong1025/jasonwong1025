@@ -26,7 +26,10 @@ export async function readyForEntry(models) {
   const status = document.querySelector('.loader-status span');
   const jobs = [
     ...models,
-    ...Array.from(document.images, (img) => img.decode()),
+    // Archive thumbnails are only needed after opening their entry.
+    ...Array.from(document.images)
+      .filter((img) => img.loading !== 'lazy')
+      .map((img) => img.decode()),
     ...['carina', 'hourglass', 'astrolabe', 'kuala-lumpur'].map(backdrop),
     ...['400 1em Cormorant', 'italic 400 1em Cormorant', '500 1em Manrope'].map((font) =>
       document.fonts.load(font),

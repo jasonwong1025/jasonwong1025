@@ -22,8 +22,10 @@ function mapProjects(page) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   map.append(canvas, trace);
+  const rows = [...page.querySelectorAll('details')];
+  const slots = plate.projects.slice(0, rows.length);
   points.forEach((point, i) => {
-    if (plate.projects.includes(i)) return;
+    if (slots.includes(i)) return;
     const light = document.createElement('i');
     light.className = 'guide-star';
     light.style.animationDelay = -i * 0.86 + 's';
@@ -34,64 +36,85 @@ function mapProjects(page) {
   const sight = document.createElement('i');
   sight.className = 'sight';
   map.append(sight);
-  const rows = [...page.querySelectorAll('details')];
-  const buttons = rows.map((row, i) => {
+  const limit = plate.projects.length;
+  const entries = page.querySelector('.entries');
+  const visible = () => rows.filter((row) => !row.hidden);
+  const buttons = slots.map((star, i) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'map-star';
-    button.setAttribute('aria-label', row.querySelector('summary span').textContent);
-    button.setAttribute('aria-controls', row.id);
-    const number = String(i + 1).padStart(2, '0');
-    button.innerHTML = '<svg aria-hidden="true"><use href="#star"/></svg><b>' + number + '</b>';
-    const point = points[plate.projects[i]];
-    position(button, point);
-    button.classList.toggle('west', point[0] < 600);
+    button.innerHTML = '<svg aria-hidden="true"><use href="#star"/></svg><b></b>';
+    position(button, points[star]);
+    button.classList.toggle('west', points[star][0] < 600);
     map.append(button);
+    button.addEventListener('click', () => {
+      const row = current[i];
+      if (!row.open) row.querySelector('summary').click();
+      if (window.matchMedia('(max-width: 840px)').matches) row.scrollIntoView({ block: 'center' });
+    });
     return button;
   });
-
-  function highlight(index) {
-    sight.hidden = index === -1;
-    if (index !== -1) position(sight, points[plate.projects[index]]);
-    rows.forEach((row, i) => {
-      row.classList.toggle('lit', i === index);
-      buttons[i].classList.toggle('lit', i === index);
+  let current = [];
+  function highlight(row) {
+    const index = current.indexOf(row);
+    sight.hidden = index < 0;
+    if (index >= 0) position(sight, points[slots[index]]);
+    current.forEach((el, j) => {
+      el.classList.toggle('lit', j === index);
+      buttons[j].classList.toggle('lit', j === index);
     });
   }
   function sync() {
-    rows.forEach((row, i) => buttons[i].setAttribute('aria-expanded', String(row.open)));
-    highlight(rows.findIndex((row) => row.open));
+    current.forEach((row, i) => buttons[i].setAttribute('aria-expanded', String(row.open)));
+    highlight(current.find((row) => row.open));
   }
-  rows.forEach((row, i) => {
-    const summary = row.querySelector('summary');
-    buttons[i].addEventListener('click', () => {
-      if (!row.open) summary.click();
-      // On phones the description sits below the entire map.
-      if (window.matchMedia('(max-width: 840px)').matches) {
-        row.scrollIntoView({ block: 'center' });
-      }
+  function bind(el, getRow) {
+    el.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') highlight(getRow());
     });
+    el.addEventListener('pointerleave', sync);
+    el.addEventListener('focus', () => {
+      if (el.matches(':focus-visible')) highlight(getRow());
+    });
+    el.addEventListener('blur', sync);
+  }
+  buttons.forEach((b, i) => bind(b, () => current[i]));
+  rows.forEach((row, i) => {
+    row.dataset.number = String(i + 1).padStart(2, '0');
+    bind(row.querySelector('summary'), () => row);
     row.addEventListener('toggle', () => {
-      if (row.open)
-        rows.forEach((other) => {
-          if (other !== row) other.open = false;
-        });
+      if (row.open && !row.hidden) for (const other of current) if (other !== row) other.open = false;
       sync();
     });
-    for (const el of [buttons[i], summary]) {
-      el.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse') highlight(i);
-      });
-      el.addEventListener('pointerleave', sync);
-      el.addEventListener('focus', () => {
-        if (el.matches(':focus-visible')) highlight(i);
-      });
-      el.addEventListener('blur', sync);
-    }
   });
-  sync();
+  const update = pager(entries, 'Projects in this constellation', (i) => {
+    reveal(rows[i * limit]);
+    entries.scrollIntoView({ block: 'nearest' });
+    current[0].querySelector('summary').focus({ preventScroll: true });
+  });
+  function reveal(target) {
+    const group = Math.floor(rows.indexOf(target) / limit);
+    rows.forEach((row, i) => {
+      row.hidden = Math.floor(i / limit) !== group;
+      row.open = row === target;
+    });
+    current = visible();
+    buttons.forEach((button, i) => {
+      const row = current[i];
+      button.hidden = !row;
+      if (!row) return;
+      button.setAttribute('aria-controls', row.id);
+      button.setAttribute('aria-label', row.querySelector('summary span').textContent);
+      button.querySelector('b').textContent = row.dataset.number;
+    });
+    entries.style.counterReset = 'project ' + group * limit;
+    update(rows.length, limit, group);
+    sync();
+  }
+  reveal(rows[0]);
+
   const image = map.querySelector('img');
-  return image
+  const ready = image
     .decode()
     .then(() => {
       drawPlate(canvas, image, plate);
@@ -102,6 +125,131 @@ function mapProjects(page) {
       page.classList.add('text-only');
       console.warn('Unable to render a constellation.', error);
     });
+  return { ready, reveal };
+}
+
+// Both the sky charts and the compact index bound the amount shown at once.
+function pager(root, label, onChange) {
+  const bar = document.createElement('div');
+  bar.className = 'page-steps';
+  bar.innerHTML =
+    '<button type="button" aria-label="Previous page">←</button><select></select><button type="button" aria-label="Next page">→</button>';
+  const [back, next] = bar.querySelectorAll('button');
+  const field = bar.querySelector('select');
+  field.setAttribute('aria-label', label);
+  root.append(bar);
+  back.onclick = () => onChange(field.selectedIndex - 1);
+  next.onclick = () => onChange(field.selectedIndex + 1);
+  field.onchange = () => onChange(field.selectedIndex);
+  let previousTotal;
+  return (total, size, index) => {
+    const count = Math.ceil(total / size);
+    bar.hidden = count <= 1;
+    if (total !== previousTotal) {
+      previousTotal = total;
+      field.replaceChildren();
+      for (let i = 0; i < count; i++) {
+        field.add(
+          new Option(`${1 + i * size}–${Math.min((i + 1) * size, total)} of ${total}`, String(i)),
+        );
+      }
+    }
+    field.selectedIndex = index;
+    back.disabled = index <= 0;
+    next.disabled = index >= count - 1;
+  };
+}
+
+export function filterProjects(entries, category, text) {
+  const terms = text
+    .toLowerCase()
+    .trim()
+    .split(/[\s_-]+/);
+  return entries.filter(
+    (item) =>
+      (!category || item.category === category) && terms.every((term) => item.search.includes(term)),
+  );
+}
+
+function setupIndex(root, pages, bar) {
+  const toggle = root.querySelector('.browse-index');
+  const index = root.querySelector('#project-index');
+  const charts = root.querySelector('.archive-pages');
+  const field = index.querySelector('input');
+  const chooser = index.querySelector('select');
+  const results = index.querySelector('.matches');
+  const status = index.querySelector('[role="status"]');
+  const entries = pages.flatMap((page) => {
+    const group = page.querySelector('h4').textContent;
+    chooser.add(new Option(group, page.id));
+    return [...page.querySelectorAll('details')].map((row) => ({
+      name: row.querySelector('summary span').textContent,
+      tools: row.querySelector('.tools').textContent,
+      category: page.id,
+      group,
+      search: [
+        group,
+        row.id,
+        ...Array.from(
+          row.querySelectorAll('summary span, summary small, .detail p'),
+          (node) => node.textContent,
+        ),
+      ]
+        .join(' ')
+        .toLowerCase(),
+      href: row.querySelector('.case-link').getAttribute('href'),
+    }));
+  });
+  const size = 10;
+  let matches = entries;
+  const update = pager(index, 'Search results', (i) => {
+    display(i);
+    root.scrollIntoView({ block: 'start' });
+    results.querySelector('a')?.focus({ preventScroll: true });
+  });
+  function display(i = 0) {
+    results.replaceChildren();
+    for (const entry of matches.slice(i * size, (i + 1) * size)) {
+      const link = document.createElement('a');
+      link.href = entry.href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.innerHTML =
+        '<span></span><small></small><small></small><svg aria-hidden="true"><use href="#arrow"/></svg>';
+      link.children[0].textContent = entry.name;
+      link.children[1].textContent = entry.group;
+      link.children[2].textContent = entry.tools;
+      results.append(link);
+    }
+    status.textContent = matches.length
+      ? `${matches.length} project${matches.length === 1 ? '' : 's'}`
+      : 'No projects found. Try another technology or category.';
+    update(matches.length, size, i);
+  }
+  function search() {
+    matches = filterProjects(entries, chooser.value, field.value);
+    display();
+  }
+  function setIndex(open) {
+    index.hidden = !open;
+    charts.hidden = bar.hidden = open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('span').textContent = open ? 'Back to constellations' : 'Search all projects';
+    if (open) {
+      search();
+      field.focus({ preventScroll: true });
+    }
+  }
+  field.oninput = chooser.onchange = search;
+  toggle.hidden = false;
+  toggle.onclick = () => setIndex(index.hidden);
+  index.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !field.value) {
+      setIndex(false);
+      toggle.focus();
+    }
+  });
+  return () => setIndex(false);
 }
 
 export function initArchive(root, { chime, refresh }) {
@@ -150,17 +298,17 @@ export function initArchive(root, { chime, refresh }) {
     return tab;
   });
   bar.hidden = false;
+  const closeIndex = setupIndex(root, pages, bar);
 
   // Activate a category before the browser scrolls to a linked project.
   function followLink() {
     const target = document.getElementById(location.hash.slice(1));
     const page = target?.closest('.archive-page');
     if (!page || !root.contains(page)) return;
-    select(pages.indexOf(page));
-    if (target.matches('details')) {
-      // A pending toggle from the default entry may still fire on first load.
-      for (const row of page.querySelectorAll('details')) row.open = row === target;
-    }
+    closeIndex();
+    const index = pages.indexOf(page);
+    select(index);
+    if (target.matches('details')) drawings[index].reveal(target);
     if (document.readyState === 'complete') root.scrollIntoView({ block: 'start' });
   }
   followLink();
@@ -197,5 +345,5 @@ export function initArchive(root, { chime, refresh }) {
   new IntersectionObserver(([entry]) => {
     root.classList.toggle('in-sky', entry.isIntersecting);
   }).observe(root);
-  return Promise.all(drawings);
+  return Promise.all(drawings.map((d) => d.ready));
 }

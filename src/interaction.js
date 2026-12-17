@@ -1,5 +1,31 @@
 import { gsap } from 'gsap';
 
+// Manual input and the idle rotation share one angle, so grabbing or
+// releasing the model never snaps it back to an earlier orientation.
+export function cityRotation(state, render) {
+  const radiansPerMs = (2 * Math.PI) / 90000;
+  let idle = 0;
+  return {
+    manual() {
+      idle = 0;
+      render();
+    },
+    advance(elapsed, suspended) {
+      if (suspended) {
+        idle = 0;
+        return;
+      }
+      const dt = Math.min(elapsed, 64);
+      idle += dt;
+      // Leave the chosen view still briefly, then ease up to cruising speed.
+      if (idle <= 750) return;
+      const t = Math.min(1, (idle - 750) / 1200);
+      state.yaw += radiansPerMs * dt * t * t * (3 - 2 * t);
+      render();
+    },
+  };
+}
+
 export function initPointer() {
   gsap
     .matchMedia()
@@ -23,7 +49,7 @@ export function initPointer() {
             document.documentElement.classList.contains('loading') ||
             e.pointerType !== 'mouse' ||
             document.querySelector('dialog[open]') ||
-            e.target.closest('input,textarea,[contenteditable]')
+            e.target.closest('input,textarea,select,[contenteditable]')
           )
             return hide();
           const x = e.clientX,
@@ -83,13 +109,10 @@ export function initViewer(motion) {
   const slide = box.querySelector('.slide');
   const caption = box.querySelector('.caption');
   const original = box.querySelector('.original');
-  const sources = [
-    document.querySelector('[data-image="gammashield"]'),
-    ...document.querySelectorAll('#muba .exhibit'),
-    document.querySelector('[data-image="quora-chat"]'),
-    document.querySelector('.record.exhibit'),
-    ...document.querySelectorAll('.archive .exhibit'),
-  ];
+  const sources = [...document.querySelectorAll('.preview, .exhibit')];
+  const frames = sources.flatMap((source) =>
+    Array.from(source.querySelectorAll('img'), (image) => ({ source, image })),
+  );
   const lens = document.createElement('span');
   lens.className = 'loupe';
   lens.setAttribute('aria-hidden', 'true');
@@ -124,14 +147,14 @@ export function initViewer(motion) {
   });
   let current = 0;
   function display(index, direction = 0) {
-    current = (index + sources.length) % sources.length;
-    const source = sources[current];
-    const img = source.querySelector('img').cloneNode();
+    current = (index + frames.length) % frames.length;
+    const { source, image } = frames[current];
+    const img = image.cloneNode();
     img.hidden = false;
     original.href = img.src;
     caption.textContent = source.dataset.caption || img.alt;
     box.querySelector('.folio').textContent =
-      String(current + 1).padStart(2, '0') + ' / ' + String(sources.length).padStart(2, '0');
+      String(current + 1).padStart(2, '0') + ' / ' + String(frames.length).padStart(2, '0');
     slide.replaceChildren(img);
     if (!motion.reduced)
       gsap.from(img, {
@@ -142,11 +165,21 @@ export function initViewer(motion) {
         ease: 'power3.out',
       });
   }
-  sources.forEach((source, index) => {
+  sources.forEach((source) => {
+    const first = frames.findIndex((frame) => frame.source === source);
+    const count = source.querySelectorAll('img').length;
     source.onclick = (event) => {
       if (event?.metaKey || event?.ctrlKey || event?.shiftKey) return;
       event?.preventDefault();
-      display(index);
+      // The model is a single button. Open the phone nearest a pointer tap.
+      let offset = 0;
+      if (count > 1 && event?.detail) {
+        const bounds = source.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width;
+        const margin = source.closest('.modelled') ? 0.14 : 0;
+        offset = Math.min(count - 1, Math.max(0, Math.floor(((x - margin) * count) / (1 - 2 * margin))));
+      }
+      display(first + offset);
       box.showModal();
     };
   });

@@ -1,3 +1,4 @@
+import { screens } from './screens.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { chart } from './chart.js';
@@ -11,7 +12,7 @@ function atlas() {
   const scene = $('.showcase');
   const canvas = $('#atlas');
   const pictures = all('.preview');
-  const images = pictures.map((button) => button.querySelector('img'));
+  const groups = pictures.map((button) => [...button.querySelectorAll('img')]);
   const state = { turn: 0, open: 1, px: 0, py: 0 };
   const copies = pictures.map((button) => {
     const copy = document.createElement('canvas');
@@ -38,10 +39,10 @@ function atlas() {
   });
   const ready = Promise.all([
     import('./orrery.js'),
-    ...images.map((image) => Promise.resolve().then(() => image.decode())),
+    ...groups.flat().map((image) => Promise.resolve().then(() => image.decode())),
   ])
     .then(async ([models]) => {
-      draw = await models.initAtlas(canvas, images);
+      draw = await models.initAtlas(canvas, groups.map(screens));
       scene.classList.add('modelled');
       layout();
       new ResizeObserver(layout).observe(scene);
@@ -101,42 +102,49 @@ function gallery({ state, paint, layout }, motion) {
       picture.inert = index !== i;
     });
   }
-  const spin = gsap.fromTo(
-    state,
-    { turn: 0 },
-    {
-      turn: 1,
-      duration: 1.65,
-      ease: turnEase,
-      paused: true,
-      onUpdate() {
-        if (!showcase.classList.contains('modelled')) return;
-        selectPicture(state.turn < 0.5 ? 0 : 1);
-        queueFrame();
-      },
-    },
-  );
+  const last = homes.length - 1;
   let active = -1;
+  let centers;
   function show(self, immediate = false) {
-    const index = self.progress >= 0.5 ? 1 : 0;
+    if (immediate || !centers) {
+      centers = homes.map((home) => {
+        const rect = home.closest('.project').getBoundingClientRect();
+        return rect.top + rect.height / 2;
+      });
+    }
+    const y = centers[0] + self.progress * (centers[last] - centers[0]);
+    let index = 0;
+    while (index < last && y >= (centers[index] + centers[index + 1]) / 2) index++;
     if (index === active && !immediate) return;
     active = index;
     links.forEach((link, i) => {
       if (index === i) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
-    if (immediate || !showcase.classList.contains('modelled')) selectPicture(index);
-    if (immediate) spin.progress(index).pause();
-    else if (index) spin.play();
-    else spin.reverse();
+    gsap.killTweensOf(state, 'turn');
+    if (immediate || !showcase.classList.contains('modelled')) {
+      selectPicture(index);
+      state.turn = index;
+      queueFrame();
+      return;
+    }
+    gsap.to(state, {
+      turn: index,
+      duration: 1.4,
+      ease: turnEase,
+      onUpdate() {
+        selectPicture(Math.round(state.turn));
+        queueFrame();
+      },
+    });
   }
   const sweep = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
       trigger: homes[0].closest('.project'),
       start: 'center 53%',
-      endTrigger: homes[1].closest('.project'),
-      end: 'center 53%',
+      endTrigger: homes[last].closest('.project'),
+      end: last ? 'center 53%' : 'bottom 53%',
       scrub: 0.25,
       onUpdate: (self) => show(self),
       onRefresh: (self) => show(self, true),
@@ -156,6 +164,7 @@ function gallery({ state, paint, layout }, motion) {
   );
   layout();
   return () => {
+    gsap.killTweensOf(state, 'turn');
     cancelAnimationFrame(nextFrame);
     observer.disconnect();
     display.removeEventListener('pointermove', orient);
@@ -172,11 +181,11 @@ function gallery({ state, paint, layout }, motion) {
 function inlinePlates({ poses, paintArticle, layout }) {
   for (const [i, art] of all('.art').entries()) {
     const range = { trigger: art, start: 'top bottom', end: 'center 62%', scrub: 0.24 };
-    // Unroll each chart independently. The two buttons share one renderer
+    // Unroll each chart independently. The buttons share one renderer
     // and retain their last frames while the charts are fully open.
     gsap.fromTo(
       poses[i],
-      { open: 0.3, turn: 0.5 },
+      { open: 0.3, turn: i ? i - 0.5 : 0.5 },
       {
         open: 1,
         turn: i,

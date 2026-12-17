@@ -148,7 +148,9 @@ function scroll(parent, textures) {
       lastWidth = span;
     }
     image.material.map = textures[index];
-    assembly.scale.y = chartScale * (index ? 0.9 : 1);
+    const source = textures[index].image;
+    const ratio = (source.naturalWidth || source.width) / (source.naturalHeight || source.height);
+    assembly.scale.y = chartScale * (1.6 / ratio);
   };
 }
 
@@ -255,7 +257,7 @@ function orbit(parent, [night, mask, moon]) {
   const aura = add(path, shimmer(1.56, 0x569eff, 0.88));
   const beacon = add(path, shimmer(0.59, 0xffca78, 0.92, true));
   return (turn, open, px, py) => {
-    const recession = 1.69 * Math.sin(turn * Math.PI);
+    const recession = 1.69 * Math.abs(Math.sin(turn * Math.PI));
     path.position.z = -0.71 - recession;
     path.scale.setScalar(1 + recession / 10);
     path.rotation.z = 0.226 + px * 0.033;
@@ -280,26 +282,27 @@ export function buildAtlas(textures, maps = []) {
   const unroll = scroll(frame, textures);
   const revolve = orbit(scene, maps);
   function pose({ open = 1, turn = 0, px = 0, py = 0 }) {
-    const swivel = Math.sin(Math.PI * turn);
+    const swivel = Math.abs(Math.sin(Math.PI * turn));
+    const bias = (1 - Math.cos(Math.PI * turn)) / 2;
     const spread = open * (1 - T.MathUtils.smoothstep(swivel, 0, 0.98));
-    const angle = turn * tau + (turn - 0.5) * 0.2;
-    frame.position.x = -0.062 * (1 - turn);
+    const angle = turn * tau + (bias - 0.5) * 0.2;
+    frame.position.x = -0.062 * (1 - bias);
     frame.rotation.set(
       -0.059 + 0.095 * py + 0.28 * (1 - open),
       angle + px * 0.145,
-      -0.048 + 0.094 * turn + px * 0.023,
+      -0.048 + 0.094 * bias + px * 0.023,
       'ZXY',
     );
     dial.rotation.z = tau * (0.25 * (1 - open) + 0.06 * Math.sin(turn * tau)) + px * 0.088;
     camera.position.z = 9.02 + 0.69 * swivel + 0.28 * Math.abs(py) + 0.25 * (1 - open);
-    unroll(spread, turn >= 0.5 ? 1 : 0);
+    unroll(spread, Math.min(textures.length - 1, Math.round(turn)));
     revolve(turn, open, px, py);
   }
   pose({});
   return { scene, camera, pose };
 }
 
-// Reuse one WebGL context for the wide display and both inline article canvases.
+// Reuse one WebGL context for the wide display and all inline article canvases.
 export function mountAtlas(canvas, images, maps) {
   const gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const textures = images.map((image) => {

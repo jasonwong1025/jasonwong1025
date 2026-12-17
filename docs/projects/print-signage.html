@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Generated from content/projects.mjs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#070e1c"/>
+  <title>Print &amp; signage — Wong Jia Sen</title>
+  <meta name="description" content="A worker scans a barcode and the next team sees the job on their board. I designed and built the twelve-stage workflow behind those handoffs, with an audit trail across three warehouses and one office."/>
+  <link rel="icon" href="../media/seal.svg"/>
+  <link rel="stylesheet" href="../css/portfolio.css"/>
+  <link rel="stylesheet" href="../css/project.css"/>
+  <script type="module" src="../bundle/project.js"></script>
+</head>
+<body class="project-page">
+  <svg class="symbols" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20L20 4M4 4h16v16" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol></svg>
+  <header>
+    <a href="../#home" target="_blank" rel="noopener" aria-label="Wong Jia Sen, home"><img src="../media/seal.svg" width="64" height="43" alt=""/></a>
+    <a class="out" href="../#print-signage" target="_blank" rel="noopener">Client work <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </header>
+  <main>
+    <div class="case-layout text-case">
+      <div class="case-intro">
+        <p class="kicker">Production software</p>
+        <h1>Print &amp; signage</h1>
+        <p class="case-role">System architect &amp; full-stack developer · Private client</p>
+        <p class="case-summary">A worker scans a barcode and the next team sees the job on their board. I designed and built the twelve-stage workflow behind those handoffs, with an audit trail across three warehouses and one office.</p>
+        <p class="case-tools">Laravel, MySQL, React, WebSockets</p>
+      </div>
+      <ol class="case-notes">
+        <li><h2>Following a job</h2><p>I modelled each job as a sequence of twelve states, from production through printing, finishing, quality control and packing.</p></li>
+        <li><h2>One scan on the floor</h2><p>Workers move items forward by scanning a barcode. A WebSocket update puts the new status on the next team’s Kanban board.</p></li>
+        <li><h2>Across four locations</h2><p>Each handover leaves a record so teams in three warehouses and one office can follow a job across locations.</p></li>
+      </ol>
+    </div>
+  </main>
+  <footer>
+    <a class="out" href="../#more-projects" target="_blank" rel="noopener">All projects <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="out" href="document-scanner.html" target="_blank" rel="noopener">Next · Document scanner <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+</body>
+</html>

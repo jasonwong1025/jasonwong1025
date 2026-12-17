@@ -1,5 +1,8 @@
+import { renderProjects } from './scripts/render-projects.mjs';
 import { context, build } from 'esbuild';
 import { copyFile, mkdir } from 'node:fs/promises';
+
+await renderProjects();
 
 const fonts = [
   ['@fontsource-variable/manrope', 'manrope-latin-wght-normal'],
@@ -20,7 +23,7 @@ for (const [pkg, ...faces] of fonts) {
   }
 }
 const options = {
-  entryPoints: ['src/main.js', 'src/orrery.js'],
+  entryPoints: ['src/main.js', 'src/orrery.js', 'src/project.js'],
   outdir: 'docs/bundle',
   bundle: true,
   external: ['./orrery.js'],

@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- Generated from content/projects.mjs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#070e1c"/>
+  <title>Grocerly — Wong Jia Sen</title>
+  <meta name="description" content="What happens when a grocery order reaches an empty shelf? In Grocerly, the packer can offer a substitute and the shopper can approve the price change before packing continues."/>
+  <link rel="icon" href="../media/seal.svg"/>
+  <link rel="stylesheet" href="../css/portfolio.css"/>
+  <link rel="stylesheet" href="../css/project.css"/>
+  <script type="module" src="../bundle/project.js"></script>
+</head>
+<body class="project-page">
+  <svg class="symbols" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20L20 4M4 4h16v16" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol></svg>
+  <header>
+    <a href="../#home" target="_blank" rel="noopener" aria-label="Wong Jia Sen, home"><img src="../media/seal.svg" width="64" height="43" alt=""/></a>
+    <a class="out" href="../#grocerly" target="_blank" rel="noopener">University <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </header>
+  <main>
+    <div class="case-layout">
+      <div class="case-intro">
+        <p class="kicker">University · Mobile app</p>
+        <h1>Grocerly</h1>
+        <p class="case-summary">What happens when a grocery order reaches an empty shelf? In Grocerly, the packer can offer a substitute and the shopper can approve the price change before packing continues.</p>
+        <p class="case-tools">Flutter, Dart, Firebase, Cloud Firestore</p>
+        <div class="links"><a class="out" href="https://github.com/jasonwong1025/mae_assignment/blob/main/docs/e2e/01_customer_journey.mp4" target="_blank" rel="noopener">Watch walkthrough <svg aria-hidden="true"><use href="#arrow"/></svg></a><a class="out" href="https://github.com/jasonwong1025/mae_assignment" target="_blank" rel="noopener">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+      </div>
+      <section class="case-gallery" aria-label="Grocerly images">
+          <div class="case-stage">
+          <figure>
+            <a href="../media/work/grocerly/welcome.webp" target="_blank" rel="noopener" aria-label="Open full size · Shopping close to home"><img src="../media/work/grocerly/welcome.webp" width="576" height="1080" alt="Grocerly’s welcome screen offering delivery or collection"/></a>
+            <figcaption>Shopping close to home</figcaption>
+          </figure>
+          <figure>
+            <a href="../media/work/grocerly/checkout.webp" target="_blank" rel="noopener" aria-label="Open full size · Choosing delivery or pickup"><img src="../media/work/grocerly/checkout.webp" width="576" height="1080" alt="Delivery and self-pickup choices with a delivery fee and order total" loading="lazy" decoding="async"/></a>
+            <figcaption>Choosing delivery or pickup</figcaption>
+          </figure>
+          <figure>
+            <a href="../media/work/grocerly/replacement.webp" target="_blank" rel="noopener" aria-label="Open full size · A change to the order"><img src="../media/work/grocerly/replacement.webp" width="576" height="1080" alt="Customer receipt with a replacement item and the remaining balance" loading="lazy" decoding="async"/></a>
+            <figcaption>A change to the order</figcaption>
+          </figure>
+          <figure>
+            <a href="../media/work/grocerly/packing.webp" target="_blank" rel="noopener" aria-label="Open full size · The packer’s checklist"><img src="../media/work/grocerly/packing.webp" width="576" height="1080" alt="Packer’s checklist showing the accepted replacement before marking the order ready" loading="lazy" decoding="async"/></a>
+            <figcaption>The packer’s checklist</figcaption>
+          </figure>
+          </div>
+          <div class="case-controls" hidden>
+            <button type="button" aria-label="Previous image">←</button>
+            <p aria-live="polite" aria-atomic="true"><span class="ordinal"></span> <span class="frame-name"></span></p>
+            <button type="button" aria-label="Next image">→</button>
+          </div>
+        </section>
+    </div>
+    <ol class="case-notes">
+        <li><h2>A basket that survives a restart</h2><p>Customers can leave the app and return to a saved basket. At checkout, the order total reflects their choice of delivery or collection.</p></li>
+        <li><h2>One order, two views</h2><p>An administrator assigns the order to a packer. The staff view and the customer app use the same Firestore data, so a change on the shop floor can reach the shopper.</p></li>
+        <li><h2>When an item runs out</h2><p>The packer proposes a replacement. The shopper sees the price difference and can accept it or remove the item. The packer then checks off the updated list and marks it ready.</p></li>
+        <li><h2>Testing the handover</h2><p>The screens here come from separate Android test runs covering checkout, staff assignment and substitutions with the Firebase emulators.</p></li>
+      </ol>
+  </main>
+  <footer>
+    <a class="out" href="../#more-projects" target="_blank" rel="noopener">All projects <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="out" href="nextgen-fitness.html" target="_blank" rel="noopener">Next · NextGen Fitness <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+</body>
+</html>

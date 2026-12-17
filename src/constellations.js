@@ -1,6 +1,28 @@
 // Coordinates in Bayer's original 1280 × 920 plates. The same projection
 // positions the engraving, the tracing and the interactive project stars.
+// Pin slots are reused on each page, independent of the project count.
 export const plates = {
+  leo: {
+    centre: [631, 393],
+    scale: 1.13,
+    gain: 1.18,
+    stars: [
+      [298, 203],
+      [518, 148],
+      [770, 264],
+      [811, 197],
+      [943, 189],
+      [959, 246],
+      [809, 353],
+      [769, 451],
+      [386, 325],
+    ],
+    trace: [
+      [0, 1, 2, 3, 4, 5],
+      [2, 6, 7, 8, 0],
+    ],
+    projects: [0, 7, 4],
+  },
   cygnus: {
     centre: [593, 452],
     scale: 1.08,
@@ -18,7 +40,7 @@ export const plates = {
       [0, 1, 2, 3],
       [4, 5, 1, 6, 7],
     ],
-    projects: [0, 3],
+    projects: [0, 3, 4],
   },
   delphinus: {
     centre: [806, 466],
