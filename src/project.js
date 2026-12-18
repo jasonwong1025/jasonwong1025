@@ -9,7 +9,34 @@ export function setupGallery(gallery) {
   gallery.setAttribute('aria-roledescription', 'carousel');
   gallery.classList.add('ready');
   controls.hidden = false;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'case-rotation';
+  gallery.append(toggle);
+  const caption = controls.querySelector('p');
   let active = 0;
+  let paused = motion.matches;
+  let visible = false;
+  let touching = false;
+  let hovering = false;
+  let timer;
+  const delay = 4500;
+
+  function schedule() {
+    clearTimeout(timer);
+    const reading = stage.contains(document.activeElement) || controls.querySelector(':focus-visible');
+    const running = visible && !paused && !document.hidden && !touching && !hovering && !reading;
+    toggle.textContent = paused ? 'Play slideshow' : 'Pause slideshow';
+    caption.setAttribute('aria-live', running ? 'off' : 'polite');
+    if (!running) return;
+    timer = setTimeout(() => {
+      const candidate = frames[wrap(active + 1)].querySelector('img');
+      if (candidate.complete) choose(active + 1);
+      else schedule();
+    }, delay);
+  }
+
   const wrap = (i) => (i + frames.length) % frames.length;
   function choose(index) {
     active = wrap(index);
@@ -33,7 +60,31 @@ export function setupGallery(gallery) {
       String(active + 1).padStart(2, '0') + ' / ' + String(frames.length).padStart(2, '0');
     controls.querySelector('.frame-name').textContent = frame.querySelector('figcaption').textContent;
     if (focused) frame.querySelector('a').focus({ preventScroll: true });
+    schedule();
   }
+  toggle.onclick = () => {
+    paused = !paused;
+    schedule();
+  };
+  motion.addEventListener('change', () => {
+    paused = motion.matches;
+    schedule();
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }).observe(stage);
+  document.addEventListener('visibilitychange', schedule);
+  gallery.addEventListener('focusin', schedule);
+  gallery.addEventListener('focusout', () => queueMicrotask(schedule));
+  stage.addEventListener('pointerenter', (event) => {
+    hovering = event.pointerType === 'mouse';
+    schedule();
+  });
+  stage.addEventListener('pointerleave', () => {
+    hovering = false;
+    schedule();
+  });
   previous.onclick = () => choose(active - 1);
   next.onclick = () => choose(active + 1);
   gallery.addEventListener('keydown', (event) => {
@@ -48,6 +99,8 @@ export function setupGallery(gallery) {
   stage.addEventListener(
     'touchstart',
     (e) => {
+      touching = true;
+      schedule();
       start = e.touches.length === 1 ? e.touches[0] : null;
     },
     { passive: true },
@@ -55,7 +108,9 @@ export function setupGallery(gallery) {
   stage.addEventListener(
     'touchend',
     (e) => {
-      if (!start || e.touches.length) return;
+      touching = e.touches.length > 0;
+      schedule();
+      if (!start || touching) return;
       const dx = e.changedTouches[0].clientX - start.clientX;
       const dy = e.changedTouches[0].clientY - start.clientY;
       start = null;
@@ -63,6 +118,11 @@ export function setupGallery(gallery) {
     },
     { passive: true },
   );
+  stage.addEventListener('touchcancel', () => {
+    touching = false;
+    start = null;
+    schedule();
+  });
   choose(0);
 }
 
