@@ -2946,6 +2946,10 @@ footer > span,
 .write:is(:hover, :focus-visible) .out svg {
   transform: translate(4px, -4px);
 }
+.contact footer .links {
+  flex-wrap: wrap;
+  row-gap: 0.75em;
+}
 footer {
   padding: 1.75em 0;
   gap: 24px;
@@ -3393,6 +3397,112 @@ dialog button:disabled {
 @media (max-width: 740px) {
   .city {
     margin-block: 2.3rem 4.9rem;
+  }
+}
+.profiles {
+  position: relative;
+  margin-right: auto;
+  margin-left: clamp(14px, 1.7vw, 36px);
+}
+.profiles summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font: 600 clamp(13px, 1vw, 17px)/1.4 Manrope, sans-serif;
+  letter-spacing: 0.018em;
+}
+.profiles summary::-webkit-details-marker {
+  display: none;
+}
+.profiles summary svg {
+  color: var(--gold);
+  transition: transform 0.35s;
+}
+.profiles[open] summary svg {
+  transform: rotate(180deg);
+}
+.profiles[open] summary,
+.profiles summary:hover {
+  color: var(--gold);
+}
+.profile-links {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: -18px;
+  width: 195px;
+  padding: 5px 18px;
+  background: linear-gradient(125deg, #142440, var(--ink) 85%);
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 38px #02071188;
+  animation: profiles-in 0.32s ease-out;
+}
+.profile-links::before {
+  content: '';
+  position: absolute;
+  left: 34px;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: var(--gold);
+  box-shadow: 0 0 10px #efbb72;
+}
+.profile-links .out {
+  width: 100%;
+  justify-content: space-between;
+  min-height: 46px;
+}
+.profile-links .out + .out {
+  border-top: 1px solid var(--line);
+}
+.profile-links .out::after {
+  bottom: 0;
+}
+@keyframes profiles-in {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+@media (max-width: 840px) {
+  .profiles {
+    margin: 0 auto 0 0;
+  }
+  .profiles summary {
+    width: 36px;
+  }
+  .profiles summary span {
+    display: none;
+  }
+  .profile-links {
+    left: -30px;
+  }
+  .profile-links::before {
+    left: 44px;
+  }
+  .header nav {
+    position: static;
+    transform: none;
+    gap: clamp(8px, 3vw, 20px);
+  }
+  .header .sound {
+    margin-left: auto;
+    min-width: 32px;
+  }
+  .header .sound > span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .header {
+    padding-inline: 3vw;
+  }
+  .header nav {
+    gap: 2.4vw;
   }
 }
 .lost {

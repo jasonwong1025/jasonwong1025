@@ -241,6 +241,22 @@ const archiveReady = initArchive($('.archive'), { play, refresh: () => ScrollTri
 const chapterModels = initChapters({ rotatable, motion, play });
 initPointer();
 const header = $('.header');
+const profiles = $('.profiles');
+function closeProfiles(event) {
+  if (profiles.open && (!profiles.contains(event.target) || event.target.closest('a'))) {
+    profiles.open = false;
+  }
+}
+document.addEventListener('click', closeProfiles);
+document.addEventListener('focusin', (event) => {
+  if (!profiles.contains(event.target)) profiles.open = false;
+});
+document.addEventListener('keydown', (event) => {
+  if (profiles.open && event.key === 'Escape') {
+    profiles.open = false;
+    profiles.querySelector('summary').focus();
+  }
+});
 const navItems = all('nav a');
 let previous;
 function highlight() {
