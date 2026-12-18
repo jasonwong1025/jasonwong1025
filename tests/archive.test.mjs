@@ -122,3 +122,25 @@ test('the 3D scroll fits three portrait screens in order and preserves a wide co
     edge = x + w;
   }
 });
+
+test('production and app previews use the gallery assets in the archive', () => {
+  assert.doesNotMatch(page('print-signage').split('</details>')[0], /<img/);
+  for (const id of ['document-scanner', 'apu-asc', 'nextgen-fitness', 'screenblur']) {
+    const entry = page(id).split('</details>')[0];
+    const shots = projects.find((project) => project.id === id).images.slice(0, 3);
+    assert.equal(shots.length, 3);
+    assert.match(entry, /class="out case-link"[^>]*><span class="proof-strip"/);
+    for (const shot of shots) assert.ok(entry.includes('src="media/' + shot.src + '"'), shot.src);
+  }
+});
+
+test('both hackathon demos play inline on their project pages', () => {
+  for (const id of ['gammashield', 'quora-chat']) {
+    const project = readFileSync('docs/projects/' + id + '.html', 'utf8');
+    const video = projects.find((p) => p.id === id).youtube;
+    assert.match(video, /^[\w-]{11}$/);
+    assert.ok(project.includes('href="#demo"'));
+    assert.ok(project.includes('src="https://www.youtube-nocookie.com/embed/' + video + '?playsinline=1'));
+    assert.match(project, /<iframe title="[^"]+"[^>]+allowfullscreen>/);
+  }
+});

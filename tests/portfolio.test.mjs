@@ -272,7 +272,8 @@ test('project navigation matches the screenshots', () => {
     assert.ok(button.includes('src="media/' + project.images[0].src + '"'));
   }
   assert.match(html, /github\.com\/jasonwong1025\/quora-chat/);
-  assert.match(html, /youtu\.be\/V8LL5Kc8StU/);
+  assert.ok(html.includes('href="projects/quora-chat.html#demo"'));
+  assert.ok(read('docs/projects/quora-chat.html').includes('/embed/V8LL5Kc8StU'));
   assert.doesNotMatch(html.split('id="more-projects"')[0], /screen[- ]?blur|beacon/i);
   assert.doesNotMatch(html, /quora-chat\.replit\.app/i);
 });

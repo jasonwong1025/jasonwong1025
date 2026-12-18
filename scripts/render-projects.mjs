@@ -17,8 +17,11 @@ const featureID = (p) => (['gammashield', 'quora-chat'].includes(p.id) ? p.id : 
 const entryID = (p) => (selected.includes(p.id) && featureID(p) === p.id ? 'archive-' + p.id : p.id);
 const image = (shot, prefix = '', lazy = false, decorative = false) =>
   `<img src="${prefix}media/${shot.src}" width="${shot.width}" height="${shot.height}" alt="${decorative ? '' : escape(shot.alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''}/>`;
-function resources(p, includeDemo = true) {
+function resources(p, includeDemo = true, detail = false) {
   return [
+    p.youtube && (detail
+      ? '<a class="out" href="#demo">Watch demo ↓</a>'
+      : !p.demo && link('projects/' + p.id + '.html#demo', 'Watch demo')),
     includeDemo && p.demo && link(p.demo[1], p.demo[0]),
     p.stores?.android && link(p.stores.android, 'Google Play'),
     p.stores?.ios && link(p.stores.ios, 'App Store'),
@@ -128,7 +131,20 @@ function projectPage(p) {
   const list = projects.filter((item) => item.category === c.id);
   const next = list[(list.indexOf(p) + 1) % list.length];
   const title = escape(p.name);
-  const actions = resources(p);
+  const actions = resources(p, true, true);
+  const film = p.youtube
+    ? `<section class="case-film" id="demo" aria-labelledby="film-title">
+        <div class="film-heading">
+          <h2 id="film-title">Project <em>demo</em></h2>
+          <span class="kicker">${escape(p.type)}</span>
+        </div>
+        <div class="film-frame">
+          <iframe title="${title} · ${escape(p.type)} video demonstration" loading="lazy"
+            src="https://www.youtube-nocookie.com/embed/${p.youtube}?playsinline=1&amp;rel=0"
+            referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        </div>
+      </section>`
+    : '';
   const shots = p.images || [];
   const gallery = shots.length
     ? `<section class="case-gallery" aria-label="${title} images">
@@ -184,7 +200,7 @@ ${stamp}
       </div>
       ${gallery || notes}
     </div>
-    ${gallery ? notes : ''}
+    ${film ? film + '\n    ' : ''}${gallery ? notes : ''}
   </main>
   <footer>
     ${link('../#more-projects', 'All projects')}

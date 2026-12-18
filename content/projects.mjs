@@ -29,6 +29,7 @@ export const projects = [
       'As tech lead for our four-person team, I built a dashboard that lets traders see how a change in Bitcoin’s price could affect their options before they sign a trade.',
     tools: 'Next.js, TypeScript, React, Base',
     repo: 'GammaShield',
+    youtube: 'eoeE9Dvcnls',
     demo: ['View demo', 'https://gamma-shield.vercel.app/'],
     images: [
       image(
@@ -86,7 +87,7 @@ export const projects = [
       'I was tech lead for a five-person team at APU. Our multilingual assistant turns a WhatsApp enquiry into a draft quote, using the firm’s pricing rules and asking staff for approval.',
     tools: 'TanStack Start, TypeScript, Hono, PostgreSQL',
     repo: 'quora-chat',
-    demo: ['Watch demo', 'https://youtu.be/V8LL5Kc8StU'],
+    youtube: 'V8LL5Kc8StU',
     images: [
       image(
         'work/quora-chat.webp',
@@ -214,6 +215,29 @@ export const projects = [
       'When I share my screen, I can hide part of a window from the audience and still read it myself. The blur follows the window when I move it and disappears when I switch tabs.',
     tools: 'Swift, AppKit, ScreenCaptureKit, Vision',
     repo: 'screen-blur',
+    images: [
+      image(
+        'work/screenblur/shared.webp',
+        1536,
+        960,
+        'ScreenBlur demo on GammaShield with the price and trade fields blurred',
+        'Shared view · Blur',
+      ),
+      image(
+        'work/gammashield.webp',
+        1536,
+        960,
+        'The same GammaShield dashboard without masking',
+        'Local view · Original',
+      ),
+      image(
+        'work/screenblur/hidden.webp',
+        1536,
+        960,
+        'Solid masks covering both regions on GammaShield',
+        'Shared view · Solid cover',
+      ),
+    ],
     notes: [
       [
         'Draw a region',
@@ -221,7 +245,7 @@ export const projects = [
       ],
       [
         'Choose who sees it',
-        'Control + Shift + V switches to viewer-only mode. I keep a clear local view while the audience sees a masked region.',
+        'Control + Shift + V switches to viewer-only mode. The demo above uses GammaShield to show what I see locally and what the audience sees with blur or solid masking.',
       ],
       [
         'During a demo',
@@ -238,6 +262,57 @@ export const projects = [
       'Our fitness app recognises meals from photos, suggests workouts and finds nearby grocery shops. I worked on the Flutter app and Flask backend, including the recommendation tools and local storage.',
     tools: 'Flutter, Flask, SQLite, Gemini, Google Maps',
     repo: 'capstone',
+    images: [
+      image(
+        'work/nextgen-fitness/meals.webp',
+        824,
+        1784,
+        'Ingredient matches for broccoli, chicken breast and brown rice',
+        'Meal recommendations',
+      ),
+      image(
+        'work/nextgen-fitness/exercise.webp',
+        824,
+        1784,
+        'Exercise library with difficulty levels and training categories',
+        'Choosing an exercise',
+      ),
+      image(
+        'work/nextgen-fitness/coach.webp',
+        824,
+        1784,
+        'AI Coach welcomes questions about workouts and diet by text or voice',
+        'AI Coach',
+      ),
+      image(
+        'work/nextgen-fitness/recipe.webp',
+        824,
+        1784,
+        'Grilled Chicken Bowl ingredients, cooking instructions and nutrition breakdown',
+        'Recipe and nutrition',
+      ),
+      image(
+        'work/nextgen-fitness/training.webp',
+        824,
+        1784,
+        'Workout planner with equipment, muscle group and duration controls',
+        'Building a workout plan',
+      ),
+      image(
+        'work/nextgen-fitness/diet.webp',
+        824,
+        1784,
+        'Dietary goals, allergy settings and ingredient preferences',
+        'Personalising a diet plan',
+      ),
+      image(
+        'work/nextgen-fitness/logging.webp',
+        824,
+        1784,
+        'Meal log form for breakfast with calories and notes',
+        'Logging a meal',
+      ),
+    ],
     notes: [
       [
         'Logging a meal',
@@ -262,6 +337,29 @@ export const projects = [
       'This desktop app models the APU Automotive Service Centre. Customers can book a service and check their vehicle’s history. Staff see different tools depending on their role.',
     tools: 'Java, Swing, JavaMail',
     repo: 'oodj-apuasc',
+    images: [
+      image(
+        'work/apu-asc/dashboard.webp',
+        1792,
+        1225,
+        'Manager dashboard with sample bookings and technician assignments',
+        'Workshop dashboard',
+      ),
+      image(
+        'work/apu-asc/services.webp',
+        1792,
+        896,
+        'Service list with prices in ringgit and category filters',
+        'Service catalogue',
+      ),
+      image(
+        'work/apu-asc/categories.webp',
+        1792,
+        714,
+        'Manager view of service categories',
+        'Service categories',
+      ),
+    ],
     notes: [
       [
         'Making a booking',

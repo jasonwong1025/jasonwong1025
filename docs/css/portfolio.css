@@ -1743,6 +1743,8 @@ h2 em {
   overflow-wrap: anywhere;
 }
 .entries summary span:before {
+  flex: none;
+  white-space: nowrap;
   content: counter(project, decimal-leading-zero);
   font:
     500 clamp(11px, 0.91vw, 18px)/1 Manrope,
@@ -2146,6 +2148,9 @@ footer > span,
 }
 .proof-strip img + img {
   margin-left: -1.1em;
+}
+:is(#document-scanner, #nextgen-fitness) .proof-strip img + img {
+  margin-left: -5px;
 }
 .proof-strip img:first-child:not(:only-child) {
   transform: rotate(-9deg);

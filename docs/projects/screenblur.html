@@ -19,7 +19,7 @@
     <a class="out" href="../#screenblur" target="_blank" rel="noopener">Side &amp; mini projects <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </header>
   <main>
-    <div class="case-layout text-case">
+    <div class="case-layout">
       <div class="case-intro">
         <p class="kicker">macOS app</p>
         <h1>ScreenBlur</h1>
@@ -27,12 +27,33 @@
         <p class="case-tools">Swift, AppKit, ScreenCaptureKit, Vision</p>
         <div class="links"><a class="out" href="https://github.com/jasonwong1025/screen-blur" target="_blank" rel="noopener">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
       </div>
-      <ol class="case-notes">
+      <section class="case-gallery" aria-label="ScreenBlur images">
+          <div class="case-stage">
+          <figure>
+            <a href="../media/work/screenblur/shared.webp" target="_blank" rel="noopener" aria-label="Open full size · Shared view · Blur"><img src="../media/work/screenblur/shared.webp" width="1536" height="960" alt="ScreenBlur demo on GammaShield with the price and trade fields blurred"/></a>
+            <figcaption>Shared view · Blur</figcaption>
+          </figure>
+          <figure>
+            <a href="../media/work/gammashield.webp" target="_blank" rel="noopener" aria-label="Open full size · Local view · Original"><img src="../media/work/gammashield.webp" width="1536" height="960" alt="The same GammaShield dashboard without masking" loading="lazy" decoding="async"/></a>
+            <figcaption>Local view · Original</figcaption>
+          </figure>
+          <figure>
+            <a href="../media/work/screenblur/hidden.webp" target="_blank" rel="noopener" aria-label="Open full size · Shared view · Solid cover"><img src="../media/work/screenblur/hidden.webp" width="1536" height="960" alt="Solid masks covering both regions on GammaShield" loading="lazy" decoding="async"/></a>
+            <figcaption>Shared view · Solid cover</figcaption>
+          </figure>
+          </div>
+          <div class="case-controls" hidden>
+            <button type="button" aria-label="Previous image">←</button>
+            <p aria-live="polite" aria-atomic="true"><span class="ordinal"></span> <span class="frame-name"></span></p>
+            <button type="button" aria-label="Next image">→</button>
+          </div>
+        </section>
+    </div>
+    <ol class="case-notes">
         <li><h2>Draw a region</h2><p>Control + Shift + N lets me mark a region within a window. Moving the window keeps the blur aligned with the content.</p></li>
-        <li><h2>Choose who sees it</h2><p>Control + Shift + V switches to viewer-only mode. I keep a clear local view while the audience sees a masked region.</p></li>
+        <li><h2>Choose who sees it</h2><p>Control + Shift + V switches to viewer-only mode. The demo above uses GammaShield to show what I see locally and what the audience sees with blur or solid masking.</p></li>
         <li><h2>During a demo</h2><p>Holding Control + Option lets me peek. Control + Shift + F applies a full-screen blur.</p></li>
       </ol>
-    </div>
   </main>
   <footer>
     <a class="out" href="../#more-projects" target="_blank" rel="noopener">All projects <svg aria-hidden="true"><use href="#arrow"/></svg></a>
