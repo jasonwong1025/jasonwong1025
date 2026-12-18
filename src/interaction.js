@@ -104,7 +104,7 @@ export function initPointer() {
     );
 }
 
-export function initViewer(motion) {
+export function initViewer(motion, play = () => {}) {
   const box = document.getElementById('lightbox');
   const slide = box.querySelector('.slide');
   const caption = box.querySelector('.caption');
@@ -118,7 +118,10 @@ export function initViewer(motion) {
   lens.setAttribute('aria-hidden', 'true');
   const hideLens = () => lens.remove();
   slide.addEventListener('pointerleave', hideLens);
-  box.addEventListener('close', hideLens);
+  box.addEventListener('close', () => {
+    hideLens();
+    play('tap');
+  });
   slide.addEventListener('pointermove', (event) => {
     if (motion.reduced || event.pointerType !== 'mouse') return hideLens();
     const image = slide.querySelector('img');
@@ -156,6 +159,7 @@ export function initViewer(motion) {
     box.querySelector('.folio').textContent =
       String(current + 1).padStart(2, '0') + ' / ' + String(frames.length).padStart(2, '0');
     slide.replaceChildren(img);
+    play('shutter');
     if (!motion.reduced)
       gsap.from(img, {
         opacity: 0.1,

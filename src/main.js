@@ -1,3 +1,4 @@
+import { initSound, envelopeSounds } from './audio.js';
 import { initArchive } from './archive.js';
 import { readyForEntry, reveal } from './entry.js';
 import { cityRotation, initPointer, initViewer } from './interaction.js';
@@ -67,47 +68,14 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-// A quiet bell with inharmonic overtones. Audio starts only on explicit opt-in.
-let audio;
-const sound = $('.sound');
-function chime(hz, length = 1.2, volume = 0.044) {
-  if (!audio || sound.getAttribute('aria-pressed') === 'false') return;
-  const now = audio.currentTime;
-  for (const [partial, gain] of [
-    [1, 1],
-    [2.006, 0.34],
-    [3.012, 0.12],
-    [4.218, 0.046],
-  ]) {
-    const source = audio.createOscillator(),
-      envelope = audio.createGain();
-    source.frequency.value = partial * hz;
-    envelope.gain.setValueAtTime(0, now);
-    envelope.gain.linearRampToValueAtTime(gain * volume, now + 0.012);
-    envelope.gain.exponentialRampToValueAtTime(0.00001, now + length);
-    source.connect(envelope);
-    envelope.connect(audio.destination);
-    source.start(now);
-    source.stop(now + length + 0.01);
-  }
-}
-sound.onclick = () => {
-  const on = sound.getAttribute('aria-pressed') !== 'true';
-  audio ??= new AudioContext();
-  if (on) audio.resume();
-  sound.setAttribute('aria-pressed', String(on));
-  $('#sound-state').textContent = on ? 'on' : 'off';
-  if (on) {
-    chime(391.995, 2);
-    setTimeout(() => chime(587.33, 1.7), 135);
-  } else {
-    audio.close();
-    audio = undefined;
-  }
-};
-document.addEventListener('click', (e) => {
-  if (e.target.closest('a,summary,.copy,.preview,.write,.close,.exhibit,.next,.prev'))
-    chime(659, 0.46, 0.024);
+const play = initSound($('.sound'));
+document.addEventListener('click', (event) => {
+  const anchor = event.target.closest('a');
+  const destination = ['#home', '#work', '#skills', '#about', '#contact'].indexOf(
+    anchor?.getAttribute('href'),
+  );
+  if (destination >= 0) play('compass', destination);
+  else if (anchor || event.target.closest('.copy, .browse-index, .page-steps button')) play('tap');
 });
 
 function renderIfStill() {
@@ -116,8 +84,7 @@ function renderIfStill() {
 let nextAngle = 0;
 function flip() {
   nextAngle += Math.PI;
-  chime(261.63, 1.7);
-  if (!motion.reduced) setTimeout(() => chime(523.25, 1.7), 540);
+  play('glass');
   gsap.to(motion, {
     turn: nextAngle,
     duration: motion.reduced ? 0 : 1.48,
@@ -161,7 +128,11 @@ function rotatable(surface, target, activate, update, limit = 0.4) {
       dy = e.clientY - start.y;
     if (!dragged && Math.hypot(dx, dy) < 5) return;
     dragged = true;
-    target.yaw = start.yaw + dx * 0.009;
+    const yaw = start.yaw + dx * 0.009;
+    // A quiet escapement only when the visitor crosses a tooth by hand.
+    const tooth = Math.PI / 12;
+    if (Math.round(yaw / tooth) !== Math.round(target.yaw / tooth)) play('tooth');
+    target.yaw = yaw;
     target.tilt = gsap.utils.clamp(-limit, limit, start.tilt + dy * 0.004);
     update();
   });
@@ -204,7 +175,7 @@ const cityReady = import('./orrery.js')
       $('.spin'),
       cityState,
       () => {
-        chime(329.63);
+        play('city');
         gsap.to(cityState, {
           yaw: cityState.yaw + Math.PI * 0.5,
           tilt: 0,
@@ -266,8 +237,8 @@ media.addEventListener('change', (e) => {
   pauseLabel();
 });
 
-const archiveReady = initArchive($('.archive'), { chime, refresh: () => ScrollTrigger.refresh(true) });
-const chapterModels = initChapters({ rotatable, motion, chime });
+const archiveReady = initArchive($('.archive'), { play, refresh: () => ScrollTrigger.refresh(true) });
+const chapterModels = initChapters({ rotatable, motion, play });
 initPointer();
 const header = $('.header');
 const navItems = all('nav a');
@@ -366,7 +337,7 @@ copy.onclick = async () => {
   clearTimeout(copyReset);
   copyReset = setTimeout(() => (copy.textContent = 'Copy'), 2000);
 };
-initViewer(motion);
+initViewer(motion, play);
 for (const modal of all('dialog')) {
   modal.querySelector('.close').onclick = () => modal.close();
   modal.addEventListener('click', (event) => {
@@ -382,6 +353,7 @@ for (const modal of all('dialog')) {
 }
 let started = false;
 const write = $('.write');
+envelopeSounds(write, $('#compose'), play);
 write.disabled = false;
 write.onclick = () => {
   $('#compose').showModal();

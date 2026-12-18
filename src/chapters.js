@@ -54,7 +54,7 @@ function atlas() {
   return { ready, state, paint, layout, poses, paintArticle };
 }
 
-function gallery({ state, paint, layout }, motion) {
+function gallery({ state, paint, layout }, { motion, play }) {
   const showcase = $('.showcase');
   const homes = all('.art');
   const pictures = all('.preview');
@@ -116,6 +116,8 @@ function gallery({ state, paint, layout }, motion) {
     let index = 0;
     while (index < last && y >= (centers[index] + centers[index + 1]) / 2) index++;
     if (index === active && !immediate) return;
+    if (active >= 0 && !immediate && !motion.paused && showcase.classList.contains('modelled'))
+      play('wind');
     active = index;
     links.forEach((link, i) => {
       if (index === i) link.setAttribute('aria-current', 'true');
@@ -221,14 +223,14 @@ function hoverEffects() {
   return () => listeners.abort();
 }
 
-function skills({ rotatable, motion, chime }) {
+function skills({ rotatable, motion, play }) {
   const surface = $('.astrolabe');
   const canvas = $('#skill-model');
   const state = { yaw: 0, tilt: 0, index: 0, zoom: 0.5 };
   let draw = () => {};
   const dial = initSkills($('.skills'), {
     motion,
-    chime,
+    play,
     refresh: () => ScrollTrigger.refresh(true),
     turn(index) {
       gsap.to(state, {
@@ -381,7 +383,7 @@ export function initChapters(controls) {
     },
     ({ conditions }) => {
       if (!conditions.motion) return;
-      if (conditions.wide) return gallery(instrument, controls.motion);
+      if (conditions.wide) return gallery(instrument, controls);
       return inlinePlates(instrument);
     },
   );

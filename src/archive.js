@@ -5,7 +5,7 @@ function position(element, [x, y]) {
   element.style.top = y / 10 + '%';
 }
 
-function mapProjects(page) {
+function mapProjects(page, play) {
   const figure = page.querySelector('.constellation');
   const map = figure.querySelector('.sky-map');
   const plate = plates[figure.dataset.plate];
@@ -50,6 +50,7 @@ function mapProjects(page) {
     button.addEventListener('click', () => {
       const row = current[i];
       if (!row.open) row.querySelector('summary').click();
+      else play('star', i);
       if (window.matchMedia('(max-width: 840px)').matches) row.scrollIntoView({ block: 'center' });
     });
     return button;
@@ -81,7 +82,9 @@ function mapProjects(page) {
   buttons.forEach((b, i) => bind(b, () => current[i]));
   rows.forEach((row, i) => {
     row.dataset.number = String(i + 1).padStart(2, '0');
-    bind(row.querySelector('summary'), () => row);
+    const summary = row.querySelector('summary');
+    bind(summary, () => row);
+    summary.addEventListener('click', () => play(row.open ? 'tap' : 'star', i));
     row.addEventListener('toggle', () => {
       if (row.open && !row.hidden) for (const other of current) if (other !== row) other.open = false;
       sync();
@@ -252,10 +255,10 @@ function setupIndex(root, pages, bar) {
   return () => setIndex(false);
 }
 
-export function initArchive(root, { chime, refresh }) {
+export function initArchive(root, { play, refresh }) {
   const bar = root.querySelector('.archive-tabs');
   const pages = [...root.querySelectorAll('.archive-page')];
-  const drawings = pages.map(mapProjects);
+  const drawings = pages.map((page) => mapProjects(page, play));
   let active = -1;
   function select(index) {
     if (index === active) return;
@@ -267,7 +270,7 @@ export function initArchive(root, { chime, refresh }) {
       tab.tabIndex = i === index ? 0 : -1;
       pages[i].hidden = i !== index;
     });
-    if (!initial) chime(392 * 2 ** (index / 5), 0.84, 0.024);
+    if (!initial) play('constellation', index);
   }
   const tabs = pages.map((page, index) => {
     const title = page.querySelector('h4');

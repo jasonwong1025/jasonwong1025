@@ -33,7 +33,7 @@ function scale() {
   return arc;
 }
 
-export function initSkills(root, { turn, chime, refresh, motion }) {
+export function initSkills(root, { turn, play, refresh, motion }) {
   const browser = root.querySelector('#skill-browser');
   const toggle = root.querySelector('.skill-switch');
   const pages = [...browser.querySelectorAll('.skill-page')];
@@ -88,13 +88,14 @@ export function initSkills(root, { turn, chime, refresh, motion }) {
   }
   function select(index, sound = false) {
     clearTimeout(preview);
-    if (index !== active) {
+    const changed = index !== active;
+    if (changed) {
       browser.classList.toggle('reverse', index < active);
       active = index;
       tabs.forEach(paint);
       turn(index);
     }
-    if (sound) chime(329.63 * 2 ** (active / pages.length), 0.72, 0.028);
+    if (changed || sound) play('moon', active);
   }
   const tabs = pages.map((page, i) => {
     const name = page.querySelector('h3').textContent;
@@ -156,7 +157,10 @@ export function initSkills(root, { turn, chime, refresh, motion }) {
     return tab;
   });
   const moons = tabs.map((tab) => tab.querySelector('.phase'));
-  toggle.addEventListener('click', () => showAll(!overview));
+  toggle.addEventListener('click', () => {
+    play('tooth');
+    showAll(!overview);
+  });
   toggle.hidden = false;
   position(bezel, 0);
   browser.prepend(dial);
