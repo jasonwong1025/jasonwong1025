@@ -17,9 +17,11 @@ const featureID = (p) => (['gammashield', 'quora-chat'].includes(p.id) ? p.id : 
 const entryID = (p) => (selected.includes(p.id) && featureID(p) === p.id ? 'archive-' + p.id : p.id);
 const image = (shot, prefix = '', lazy = false, decorative = false) =>
   `<img src="${prefix}media/${shot.src}" width="${shot.width}" height="${shot.height}" alt="${decorative ? '' : escape(shot.alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''}/>`;
-function resources(p) {
+function resources(p, includeDemo = true) {
   return [
-    p.demo && link(p.demo[1], p.demo[0]),
+    includeDemo && p.demo && link(p.demo[1], p.demo[0]),
+    p.stores?.android && link(p.stores.android, 'Google Play'),
+    p.stores?.ios && link(p.stores.ios, 'App Store'),
     p.repo && link('https://github.com/jasonwong1025/' + p.repo, 'GitHub'),
   ]
     .filter(Boolean)
@@ -78,18 +80,27 @@ function showcase() {
 }
 function entry(p, i) {
   const shots = (p.images || []).slice(0, 3);
-  const preview = shots.length
-    ? `<span class="proof-strip" aria-hidden="true">${shots.map((shot) => image(shot, '', true, true)).join('')}</span>`
+  const playable = p.category === 'minigames' && p.demo && shots.length > 0;
+  const cover = playable
+    ? `<a class="game-cover" href="${escape(p.demo[1])}" ${outside} aria-label="Play ${escape(p.name)} in a new tab">
+                ${image(shots[0], '', true, true)}
+                <span>${escape(p.demo[0])} ${arrow}</span>
+              </a>`
     : '';
+  const preview =
+    shots.length && !playable
+      ? `<span class="proof-strip" aria-hidden="true">${shots.map((shot) => image(shot, '', true, true)).join('')}</span>`
+      : '';
   return `<details id="${entryID(p)}" name="${p.category}"${i === 0 ? ' open' : ''}>
           <summary><span>${escape(p.name)}</span><small>${escape(p.type)}</small></summary>
           <div class="detail">
+            ${cover}
             <p>${escape(p.summary)}</p>
             <p class="tools">${escape(p.tools)}</p>
             ${p.role ? `<p class="credit">${escape(p.role)}</p>` : ''}
             <div class="links">
               <a class="out case-link" href="projects/${p.id}.html" ${outside}>${preview}View project ${arrow}</a>
-              ${resources(p)}
+              ${resources(p, !playable)}
             </div>
           </div>
         </details>`;

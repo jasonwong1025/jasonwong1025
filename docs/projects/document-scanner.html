@@ -5,8 +5,8 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="theme-color" content="#070e1c"/>
-  <title>Document scanner — Wong Jia Sen</title>
-  <meta name="description" content="I built a mobile document scanner for CodeSpace and took it through release on both the App Store and Google Play."/>
+  <title>CodeSpace OCR Scanner — Wong Jia Sen</title>
+  <meta name="description" content="I built and shipped CodeSpace’s document scanner for iOS and Android. It turns phone photos into scans and sends them to CodeSpace OCR Cloud for text recognition."/>
   <link rel="icon" href="../media/seal.svg"/>
   <link rel="stylesheet" href="../css/portfolio.css"/>
   <link rel="stylesheet" href="../css/project.css"/>
@@ -16,22 +16,52 @@
   <svg class="symbols" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20L20 4M4 4h16v16" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol></svg>
   <header>
     <a href="../#home" target="_blank" rel="noopener" aria-label="Wong Jia Sen, home"><img src="../media/seal.svg" width="64" height="43" alt=""/></a>
-    <a class="out" href="../#document-scanner" target="_blank" rel="noopener">Client work <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="out" href="../#document-scanner" target="_blank" rel="noopener">In Production <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </header>
   <main>
-    <div class="case-layout text-case">
+    <div class="case-layout">
       <div class="case-intro">
         <p class="kicker">iOS &amp; Android</p>
-        <h1>Document scanner</h1>
+        <h1>CodeSpace OCR Scanner</h1>
         <p class="case-role">Mobile developer · CodeSpace AI Technology</p>
-        <p class="case-summary">I built a mobile document scanner for CodeSpace and took it through release on both the App Store and Google Play.</p>
+        <p class="case-summary">I built and shipped CodeSpace’s document scanner for iOS and Android. It turns phone photos into scans and sends them to CodeSpace OCR Cloud for text recognition.</p>
         <p class="case-tools">React Native, Expo</p>
+        <div class="links"><a class="out" href="https://play.google.com/store/apps/details?id=com.codespace.ai.ocrmobileapp&amp;hl=en" target="_blank" rel="noopener">Google Play <svg aria-hidden="true"><use href="#arrow"/></svg></a><a class="out" href="https://apps.apple.com/us/app/codespace-ai-ocr-scanner/id6760249536" target="_blank" rel="noopener">App Store <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
       </div>
-      <ol class="case-notes">
-        <li><h2>The mobile build</h2><p>I used React Native and Expo to build the document scanner for iOS and Android.</p></li>
-        <li><h2>Publishing</h2><p>My work continued through deployment. I shipped the iOS build to the App Store and the Android build to Google Play.</p></li>
-      </ol>
+      <section class="case-gallery" aria-label="CodeSpace OCR Scanner images">
+          <div class="case-stage">
+          <figure>
+            <a href="../media/work/document-scanner/capture.webp" target="_blank" rel="noopener" aria-label="Open full size · Detecting the receipt"><img src="../media/work/document-scanner/capture.webp" width="1080" height="2337" alt="The camera highlights the edges of a receipt on a table"/></a>
+            <figcaption>Detecting the receipt</figcaption>
+          </figure>
+          <figure>
+            <a href="../media/work/document-scanner/filters.webp" target="_blank" rel="noopener" aria-label="Open full size · Choosing a filter"><img src="../media/work/document-scanner/filters.webp" width="1080" height="2337" alt="Receipt preview with colour, grayscale, black and white, and photo options" loading="lazy" decoding="async"/></a>
+            <figcaption>Choosing a filter</figcaption>
+          </figure>
+          <figure>
+            <a href="../media/work/document-scanner/claim.webp" target="_blank" rel="noopener" aria-label="Open full size · Building a batch"><img src="../media/work/document-scanner/claim.webp" width="1080" height="2337" alt="A scanned receipt in the claim folder with the option to add another scan" loading="lazy" decoding="async"/></a>
+            <figcaption>Building a batch</figcaption>
+          </figure>
+          <figure>
+            <a href="../media/work/document-scanner/review.webp" target="_blank" rel="noopener" aria-label="Open full size · Reviewing the saved scan"><img src="../media/work/document-scanner/review.webp" width="1080" height="2337" alt="Full-page view of the saved receipt" loading="lazy" decoding="async"/></a>
+            <figcaption>Reviewing the saved scan</figcaption>
+          </figure>
+          <figure>
+            <a href="../media/work/document-scanner/folders.webp" target="_blank" rel="noopener" aria-label="Open full size · Finding a document"><img src="../media/work/document-scanner/folders.webp" width="1080" height="2337" alt="CodeSpace file browser with a folder and a search field" loading="lazy" decoding="async"/></a>
+            <figcaption>Finding a document</figcaption>
+          </figure>
+          </div>
+          <div class="case-controls" hidden>
+            <button type="button" aria-label="Previous image">←</button>
+            <p aria-live="polite" aria-atomic="true"><span class="ordinal"></span> <span class="frame-name"></span></p>
+            <button type="button" aria-label="Next image">→</button>
+          </div>
+        </section>
     </div>
+    <ol class="case-notes">
+        <li><h2>From camera to scan</h2><p>The camera highlights the receipt before capture. You can crop, rotate or change the contrast, then check the result before saving.</p></li>
+        <li><h2>Keeping receipts together</h2><p>Choose a folder for a claim and add receipts to the same batch. Search across folders and files when you need to find a scan later.</p></li>
+      </ol>
   </main>
   <footer>
     <a class="out" href="../#more-projects" target="_blank" rel="noopener">All projects <svg aria-hidden="true"><use href="#arrow"/></svg></a>

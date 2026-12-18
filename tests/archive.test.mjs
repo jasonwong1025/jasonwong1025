@@ -24,23 +24,54 @@ test('every category links to its project pages and keeps private client materia
       assert.equal((project.match(/<figure>/g) || []).length, p.images?.length || 0);
       assert.equal((project.match(/<li>/g) || []).length, p.notes.length);
       assert.doesNotMatch(project, /\+60\d{8,}|pic_pixel|arcade_machine/i);
-      if (p.category === 'client-work') assert.doesNotMatch(project, /https?:\/\/github.com/);
+      if (['print-signage', 'document-scanner'].includes(p.id)) assert.doesNotMatch(project, /https?:\/\/github.com/);
     }
   }
-  assert.doesNotMatch(page('client-work'), /href="https?:|github\.com/);
+  assert.doesNotMatch(page('print-signage').split('</details>')[0], /href="https?:|github\.com/);
   for (const name of ['GammaShield', 'Quora Chat']) assert.ok(page('hackathons').includes(name));
   assert.ok(page('university-projects').includes('Grocerly'));
   assert.ok(page('side-projects').includes('src="media/work/beacon.jpg"'));
 });
 
+test('In Production links to both scanner listings from the archive and project page', () => {
+  const archive = page('client-work');
+  assert.ok(archive.includes('<h4>In Production</h4>'));
+  for (const source of [archive, readFileSync('docs/projects/document-scanner.html', 'utf8')]) {
+    assert.ok(source.includes('https://play.google.com/store/apps/details?id=com.codespace.ai.ocrmobileapp&amp;hl=en'));
+    assert.ok(source.includes('https://apps.apple.com/us/app/codespace-ai-ocr-scanner/id6760249536'));
+  }
+});
+
+test('Minigames comes last and LUMO links to the game and its gallery', () => {
+  const ids = [...html.matchAll(/<section class="archive-page" id="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(ids, [
+    'client-work',
+    'hackathons',
+    'university-projects',
+    'side-projects',
+    'minigames',
+  ]);
+  const games = page('minigames');
+  assert.match(games, /data-plate="pegasus"/);
+  assert.match(games, /class="game-cover" href="https:\/\/lumo\.jasonwong\.top\/"/);
+  assert.match(games, /href="projects\/lumo.html"/);
+  const gallery = readFileSync('docs/projects/lumo.html', 'utf8');
+  assert.match(gallery, /href="https:\/\/lumo\.jasonwong\.top\/"/);
+  assert.equal(
+    new Set([...gallery.matchAll(/<img src="..\/media\/work\/lumo\/([^"]+)"/g)].map((match) => match[1]))
+      .size,
+    5,
+  );
+});
+
 test('the index combines words, technology and category across a large collection', () => {
   const rows = Array.from({ length: 250 }, (_, i) => ({
-    category: categories[i % 4].id,
+    category: categories[i % categories.length].id,
     search: 'project ' + i + ' flutter',
   }));
   assert.equal(filterProjects(rows, '', '').length, 250);
-  assert.deepEqual(filterProjects(rows, 'hackathons', '  FLUTTER  245  '), [rows[245]]);
-  assert.deepEqual(filterProjects(rows, 'client-work', '245'), []);
+  assert.deepEqual(filterProjects(rows, 'minigames', '  FLUTTER  249  '), [rows[249]]);
+  assert.deepEqual(filterProjects(rows, 'client-work', '249'), []);
   assert.deepEqual(filterProjects(rows, '', 'unknown'), []);
 });
 

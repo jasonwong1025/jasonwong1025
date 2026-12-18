@@ -1788,6 +1788,44 @@ footer > span,
   padding: 0 4% clamp(24px, 2.35vw, 64px) calc(clamp(11px, 0.91vw, 18px) * 1.48 + 1.45vw);
   text-wrap: pretty;
 }
+.game-cover {
+  position: relative;
+  display: block;
+  margin-bottom: 1.15em;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.game-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.7s cubic-bezier(0.2, 0.72, 0.2, 1);
+}
+.game-cover span {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  color: var(--paper);
+  background: linear-gradient(transparent, #040b19eb);
+  padding: 12% 5% 4%;
+  font-size: clamp(14px, 1.08vw, 21px);
+  font-weight: 600;
+}
+.game-cover svg {
+  color: var(--gold);
+  transition: transform 0.35s;
+}
+.game-cover:is(:hover, :focus-visible) img {
+  transform: scale(1.045);
+}
+.game-cover:is(:hover, :focus-visible) svg {
+  transform: translate(3px, -3px);
+}
+.game-cover ~ .credit + .links {
+  margin-top: 0.8em;
+}
 .detail .tools {
   color: var(--gold);
   font-size: 0.88em;
@@ -1946,6 +1984,23 @@ footer > span,
   }
   .map-star b {
     left: 107%;
+  }
+}
+@media (max-width: 710px) {
+  .archive-tabs:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px 0;
+    margin-top: 12px;
+  }
+  .archive-tabs button {
+    grid-column: span 2;
+    font-size: clamp(12px, 3.25vw, 16px);
+    text-align: center;
+    padding: 13px 0;
+  }
+  .archive-tabs button:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 @media (max-width: 390px) {
@@ -2133,16 +2188,6 @@ footer > span,
   .archive-head {
     flex-wrap: wrap;
     gap: 4px 14px;
-  }
-  .archive-tabs:not([hidden]) {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 5px 12px;
-    margin-top: 12px;
-  }
-  .archive-tabs button {
-    font-size: clamp(12px, 3.4vw, 16px);
-    padding-block: 13px;
   }
   .detail .case-link {
     flex-wrap: wrap;

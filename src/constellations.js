@@ -2,6 +2,36 @@
 // positions the engraving, the tracing and the interactive project stars.
 // Pin slots are reused on each page, independent of the project count.
 export const plates = {
+  pegasus: {
+    centre: [615, 437],
+    scale: 1.12,
+    gain: 1.22,
+    stars: [
+      [303, 480],
+      [380, 351],
+      [352, 349],
+      [409, 240],
+      [441, 192],
+      [601, 212],
+      [694, 424],
+      [685, 617],
+      [712, 632],
+      [793, 661],
+      [736, 752],
+      [449, 786],
+      [996, 282],
+      [979, 505],
+      [592, 405],
+      [562, 390],
+    ],
+    trace: [
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      [6, 12],
+      [6, 13],
+      [6, 14, 15],
+    ],
+    projects: [6, 0, 9],
+  },
   leo: {
     centre: [631, 393],
     scale: 1.13,

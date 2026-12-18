@@ -3,15 +3,18 @@
 export const selected = ['gammashield', 'quora-chat', 'grocerly'];
 
 export const categories = [
-  { id: 'client-work', name: 'Client work', plate: 'delphinus', sign: 'Delphinus' },
+  { id: 'client-work', name: 'In Production', plate: 'delphinus', sign: 'Delphinus' },
   { id: 'hackathons', name: 'Hackathons', plate: 'leo', sign: 'Leo' },
   { id: 'university-projects', name: 'University', plate: 'ursa-major', sign: 'Ursa Major' },
   { id: 'side-projects', name: 'Side & mini projects', plate: 'cygnus', sign: 'Cygnus' },
+  { id: 'minigames', name: 'Minigames', plate: 'pegasus', sign: 'Pegasus' },
 ];
 
 function image(src, width, height, alt, title) {
   return { src, width, height, alt, title };
 }
+const scanner = (file, alt, title) =>
+  image('work/document-scanner/' + file + '.webp', 1080, 2337, alt, title);
 const grocery = (file, alt, title) => image('work/grocerly/' + file + '.webp', 576, 1080, alt, title);
 
 export const projects = [
@@ -301,20 +304,111 @@ export const projects = [
   {
     id: 'document-scanner',
     category: 'client-work',
-    name: 'Document scanner',
+    name: 'CodeSpace OCR Scanner',
     type: 'iOS & Android',
     role: 'Mobile developer · CodeSpace AI Technology',
     summary:
-      'I built a mobile document scanner for CodeSpace and took it through release on both the App Store and Google Play.',
+      'I built and shipped CodeSpace’s document scanner for iOS and Android. It turns phone photos into scans and sends them to CodeSpace OCR Cloud for text recognition.',
     tools: 'React Native, Expo',
+    stores: {
+      android: 'https://play.google.com/store/apps/details?id=com.codespace.ai.ocrmobileapp&hl=en',
+      ios: 'https://apps.apple.com/us/app/codespace-ai-ocr-scanner/id6760249536',
+    },
+    images: [
+      scanner(
+        'capture',
+        'The camera highlights the edges of a receipt on a table',
+        'Detecting the receipt',
+      ),
+      scanner(
+        'filters',
+        'Receipt preview with colour, grayscale, black and white, and photo options',
+        'Choosing a filter',
+      ),
+      scanner(
+        'claim',
+        'A scanned receipt in the claim folder with the option to add another scan',
+        'Building a batch',
+      ),
+      scanner('review', 'Full-page view of the saved receipt', 'Reviewing the saved scan'),
+      scanner('folders', 'CodeSpace file browser with a folder and a search field', 'Finding a document'),
+    ],
     notes: [
       [
-        'The mobile build',
-        'I used React Native and Expo to build the document scanner for iOS and Android.',
+        'From camera to scan',
+        'The camera highlights the receipt before capture. You can crop, rotate or change the contrast, then check the result before saving.',
       ],
       [
-        'Publishing',
-        'My work continued through deployment. I shipped the iOS build to the App Store and the Android build to Google Play.',
+        'Keeping receipts together',
+        'Choose a folder for a claim and add receipts to the same batch. Search across folders and files when you need to find a scan later.',
+      ],
+    ],
+  },
+  {
+    id: 'lumo',
+    category: 'minigames',
+    name: 'LUMO',
+    type: 'The Christmas Railway',
+    label: 'The Christmas Railway · Chapter I',
+    summary:
+      'It’s Christmas Eve, 1987. The mountain line has reopened after twenty years. Stoke the fire, drive Engine No. 25 across Frostwater Bridge and bring the lights back to Pinewood.',
+    tools: 'Three.js, Blender, Web Audio',
+    role: 'Desktop browser · Keyboard and mouse · WebGL 2',
+    repo: 'LUMO',
+    demo: ['Play game', 'https://lumo.jasonwong.top/'],
+    images: [
+      image(
+        'work/lumo/bridge.webp',
+        1600,
+        900,
+        'Engine No. 25 crossing Frostwater Bridge under a full moon',
+        'Frostwater Bridge',
+      ),
+      image(
+        'work/lumo/title.jpg',
+        1280,
+        720,
+        'LUMO title screen with the green locomotive at the departure station',
+        'The First Departure',
+      ),
+      image(
+        'work/lumo/cab.webp',
+        1600,
+        900,
+        'Brass gauges, red valves and the glow of the firebox inside the cab',
+        'At the controls',
+      ),
+      image(
+        'work/lumo/bell.webp',
+        1600,
+        900,
+        'View over the locomotive towards an echo bell above the frozen lake',
+        'The second echo bell',
+      ),
+      image(
+        'work/lumo/pinewood.webp',
+        1600,
+        900,
+        'The Christmas tree and station windows lit up beside the train at Pinewood',
+        'Pinewood lights up',
+      ),
+    ],
+    notes: [
+      [
+        'Driving the train',
+        'I built a 1.2 km railway in Three.js. Press F to add coal, W and S to adjust the throttle, and Space to brake. Watch the stopping distance as you approach the platform.',
+      ],
+      [
+        'Three ways to ride',
+        'I modelled the locomotive and village in Blender. Press C to switch between the cab, chase and trackside cameras. Drag to look around as the train moves.',
+      ],
+      [
+        'Listen for the bells',
+        'Sound the whistle with H to clear the red signal. There are three optional echo bells along the route. Answer all three to unlock a message from Grandpa.',
+      ],
+      [
+        'A score in two parts',
+        'I wrote The Midnight Line for the journey and Pinewood Lights for the finale. The game uses Web Audio for the railway sounds and bundles both tracks, the models and the fonts in one HTML file.',
       ],
     ],
   },
