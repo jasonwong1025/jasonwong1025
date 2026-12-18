@@ -3,10 +3,10 @@
 export const selected = ['gammashield', 'quora-chat', 'grocerly'];
 
 export const categories = [
-  { id: 'side-projects', name: 'Side & mini projects', plate: 'cygnus', sign: 'Cygnus' },
+  { id: 'client-work', name: 'Client work', plate: 'delphinus', sign: 'Delphinus' },
   { id: 'hackathons', name: 'Hackathons', plate: 'leo', sign: 'Leo' },
   { id: 'university-projects', name: 'University', plate: 'ursa-major', sign: 'Ursa Major' },
-  { id: 'client-work', name: 'Client work', plate: 'delphinus', sign: 'Delphinus' },
+  { id: 'side-projects', name: 'Side & mini projects', plate: 'cygnus', sign: 'Cygnus' },
 ];
 
 function image(src, width, height, alt, title) {
