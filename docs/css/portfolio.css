@@ -2540,37 +2540,6 @@ footer > span,
     }
   }
 }
-.history {
-  position: relative;
-  padding-left: clamp(24px, 2.6vw, 62px);
-}
-.history-thread {
-  position: absolute;
-  inset: 0.8em auto 0 0;
-  width: 1px;
-  background: linear-gradient(var(--line) 75%, transparent);
-}
-.history-thread i {
-  display: block;
-  height: 100%;
-  transform-origin: top;
-  background: linear-gradient(#eac997 70%, transparent);
-}
-.history > div {
-  position: relative;
-}
-.history > div:before {
-  content: '';
-  position: absolute;
-  left: clamp(-62px, -2.6vw, -24px);
-  top: 0.8em;
-  width: 7px;
-  height: 7px;
-  background: var(--gold);
-  translate: -45% -50%;
-  rotate: 45deg;
-  box-shadow: 0 0 10px #eab868;
-}
 @media (hover: hover) and (pointer: fine) {
   summary {
     position: relative;
@@ -2593,8 +2562,7 @@ footer > span,
   }
   summary span,
   nav a,
-  .email a,
-  .history h3 {
+  .email a {
     transition:
       translate 0.48s cubic-bezier(0.19, 0.92, 0.31, 1),
       color 0.38s;
@@ -2609,8 +2577,7 @@ footer > span,
     transform: translate(4px, -4px);
   }
   nav a:hover,
-  .email a:hover,
-  .history > div:hover h3 {
+  .email a:hover {
     color: var(--gold);
     translate: 0 -2px;
   }
@@ -2665,57 +2632,167 @@ footer > span,
   margin-bottom: 0.7em;
   text-wrap: pretty;
 }
-.history > div + div {
-  margin-top: 2.5em;
+/* Each line pairs work and education. Keep both present entries first on narrow screens. */
+.history {
+  margin-top: clamp(54px, 8svh, 120px);
 }
-.history small {
+.period {
+  --inset: clamp(24px, 2vw, 50px);
+  position: relative;
+  display: grid;
+  grid-template-columns: 14% repeat(2, minmax(0, 1fr));
+  column-gap: 4vw;
+  padding-top: var(--inset);
+}
+.period + .period {
+  margin-top: clamp(44px, 4.6vw, 104px);
+}
+.period::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background:
+    linear-gradient(90deg, transparent, #f4d49c 56%, transparent) no-repeat
+      var(--glint, 130%) 0 / 25% 100%,
+    linear-gradient(90deg, #efc78399, var(--line) 80%, transparent);
+}
+.period h3 {
   color: var(--gold);
-  font-size: clamp(12px, 0.95vw, 18px);
+  font-size: clamp(36px, 3.7vw, 90px);
+  letter-spacing: -0.055em;
+  font-style: italic;
+  line-height: 1;
 }
-.history h3 {
-  font-size: clamp(28px, 2.55vw, 62px);
-  line-height: 1.25;
-  letter-spacing: -0.034em;
-  margin: 0.19em 0 0.25em;
+.period h3 svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.55em;
+  height: 0.55em;
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 7px #efb86f);
 }
-.history p {
+.period article {
+  position: relative;
+  min-width: 0;
+}
+.period article::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--inset));
+  left: 4px;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  translate: -50% -50%;
+  rotate: 45deg;
+  box-shadow: 0 0 10px #eab86899;
+  transition: box-shadow 0.4s, scale 0.4s;
+}
+.period article:is(:hover, :focus-within)::before {
+  scale: 1.4;
+  box-shadow: 0 0 12px #efbf76;
+}
+.period-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+}
+.period-meta span {
+  color: var(--gold);
+  text-transform: uppercase;
+  font-size: clamp(11px, 0.79vw, 16px);
+  font-weight: 650;
+  letter-spacing: 0.16em;
+}
+.period-meta small {
+  font-size: clamp(12px, 0.93vw, 18px);
+  font-variant-numeric: tabular-nums;
+}
+.period h4 {
+  margin: 0.35em 0 0.12em;
+  font: 500 clamp(28px, 2.37vw, 62px)/1.1 var(--display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.period p {
   font-size: clamp(14px, 1.05vw, 21px);
+  max-width: 45ch;
+}
+.period .place {
+  color: var(--paper);
+  margin: 0.2em 0 0.65em;
+  font-weight: 600;
+}
+.period p a,
+.diploma span {
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.26em;
+  transition: text-decoration-color 0.35s;
+}
+.period p a:hover,
+.diploma:is(:hover, :focus-visible) span {
+  text-decoration-color: currentColor;
+}
+.diploma {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  margin-top: 1.4em;
+  font-size: clamp(13px, 1vw, 19px);
+  color: var(--gold);
+  width: fit-content;
+}
+.diploma img {
+  width: clamp(38px, 3.2vw, 64px);
+  height: auto;
+  transform: rotate(-6deg);
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 3px #dfbf888c, 0 8px 18px #0006;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.diploma:is(:hover, :focus-visible) img {
+  transform: translateY(-3px) scale(1.12);
 }
 @media (min-width: 741px) {
-  .history {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-left: 0;
-    gap: 4vw;
-    margin-top: clamp(55px, 8svh, 140px);
-  }
-  .history > div {
-    padding-top: 1.55em;
-  }
-  .history > div + div {
-    margin: 0;
-  }
-  .history > div:before {
-    top: 0;
-    left: 4px;
-  }
-  .history-thread {
-    inset: 0 0 auto;
-    width: 100%;
-    height: 1px;
-    background: linear-gradient(90deg, var(--line) 85%, transparent);
-  }
-  .history-thread i {
-    background: linear-gradient(90deg, #eac997 75%, transparent);
-    transform-origin: left;
+  @supports (grid-template-rows: subgrid) {
+    .period > * {
+      grid-row: span 5;
+    }
+    .period article {
+      display: grid;
+      grid-template-rows: subgrid;
+      align-items: start;
+    }
   }
 }
 @media (max-width: 740px) {
-  .history-thread i {
-    transform: none !important;
-  }
   .intro {
     display: block;
+  }
+  .period {
+    display: block;
+    margin-left: 10px;
+    padding: 0 0 0 26px;
+  }
+  .period::before {
+    inset: 18px auto 0 0;
+    height: auto;
+    width: 1px;
+    background: linear-gradient(#efc78399, var(--line) 85%, transparent);
+  }
+  .period h3 svg {
+    top: 18px;
+  }
+  .period article {
+    margin-top: 26px;
+  }
+  .period article::before {
+    left: -26px;
+    top: 10px;
   }
 }
 .contact {

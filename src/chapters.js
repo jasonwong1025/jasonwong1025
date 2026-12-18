@@ -432,7 +432,7 @@ export function animateChapters() {
       scrollTrigger: { trigger: story, start: 'top 98%', end: 'top 53%', scrub: 0.28 },
     });
   }
-  for (const row of all('.archive-head, .discipline, .history > div, .intro > p')) {
+  for (const row of all('.archive-head, .discipline, .period article, .intro > p')) {
     gsap.from(row, {
       opacity: 0.22,
       y: 30,
@@ -500,11 +500,18 @@ export function animateChapters() {
       },
       0,
     );
-  gsap.from('.history-thread i', {
-    scaleX: 0,
-    ease: 'none',
-    scrollTrigger: { trigger: '.history', start: 'top 87%', end: 'bottom 71%', scrub: 0.28 },
-  });
+  for (const period of all('.period')) {
+    const reveal = gsap.timeline({
+      scrollTrigger: { trigger: period, start: 'top 96%', end: 'top 56%', scrub: 0.4 },
+    });
+    reveal
+      .fromTo(period, { '--glint': '-35%' }, { '--glint': '135%', ease: 'none', duration: 1 })
+      .from(
+        period.querySelector('h3 svg'),
+        { rotation: -80, scale: 0.45, transformOrigin: '50% 50%', duration: 0.7 },
+        0,
+      );
+  }
   gsap.from('.letter-dial', {
     rotation: -52,
     ease: 'power1.out',

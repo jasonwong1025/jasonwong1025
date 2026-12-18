@@ -38,6 +38,12 @@ The five moons in Technical skills move with the armillary sphere. Use the arrow
 
 The envelope in `src/letter.js` opens on hover or keyboard focus, or on scroll for touchscreens. Its fallback is `docs/media/sky/letter.webp`. The contact dialog loads the existing Cloudflare Turnstile and Web3Forms integration on demand. Its configuration is in `docs/js/config.js`.
 
+## About me
+
+Group the current role and degree under Now, with previous work and education under Earlier. Keep work first in each pair so both columns align. The diploma dates cover study through August 2025. The award date is 19 December 2025.
+
+The gallery, full-size view and web résumé share the redacted copy in `docs/media/education/apu-diploma.webp`. Keep the original scan outside the site. If replacing this file, check that the certificate number is permanently masked before updating the checksum in the tests.
+
 ## Visual sources
 
 The event images in `docs/media/events/` include the supplied Team HTL photograph, MUBA award slide, MUBA certificate rendered from the PDF and SDC preliminary-round participation certificate for Quora Chat.

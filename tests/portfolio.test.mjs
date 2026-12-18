@@ -448,3 +448,31 @@ test('both events have the right local material and the gallery keeps full resol
   for (const [tag] of html.matchAll(/<img[^>]*loading="lazy"[^>]*>/g)) assert.match(tag, /alt=""/);
   assert.ok(html.includes('class="original"'));
 });
+
+test('About pairs the current job and degree before the earlier internship and diploma', () => {
+  const about = read('docs/index.html').split('id="about"')[1].split('</section>')[0];
+  const periods = about.split('<div class="period">').slice(1);
+  assert.equal(periods.length, 2);
+  const [now, earlier] = periods;
+  for (const period of periods) {
+    assert.deepEqual([...period.matchAll(/<span>(Work|Education)<\/span>/g)].map((m) => m[1]), [
+      'Work',
+      'Education',
+    ]);
+  }
+  assert.match(now, /Now<\/h3>[\s\S]*2025-10[\s\S]*CodeSpace AI Technology[\s\S]*2026-02[\s\S]*BSc/);
+  assert.match(earlier, /Earlier<\/h3>[\s\S]*CodeSpace Solutions[\s\S]*2023-08[\s\S]*2025-08[\s\S]*Diploma/);
+});
+
+test('diploma preview, full-size link and résumé use the reviewed redacted scan', () => {
+  const src = 'media/education/apu-diploma.webp';
+  const about = read('docs/index.html').split('id="about"')[1].split('</section>')[0];
+  const certificate = about.split('class="diploma exhibit"')[1].split('</a>')[0];
+  assert.ok(certificate.includes('src="' + src + '"'));
+  assert.ok(certificate.includes('href="' + src + '"'));
+  assert.ok(read('docs/resume.html').includes('href="' + src + '"'));
+  assert.equal(
+    createHash('sha256').update(readFileSync(join('docs', src))).digest('hex'),
+    'b06f40d35455823a9a763676cad69eb3eba8881a5d7fdc36dca3134d96f3b605',
+  );
+});
