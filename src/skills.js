@@ -58,9 +58,11 @@ export function initSkills(root, { turn, play, refresh, motion }) {
     const bounds = () => moons.map((moon) => moon.getBoundingClientRect());
     const from = animate && bounds();
     flights.forEach((flight) => flight.cancel());
+    flights = [];
     overview = value;
     tabs.forEach(paint);
     browser.classList.toggle('overview', value);
+    readings.hidden = value;
     toggle.setAttribute('aria-expanded', String(value));
     toggle.querySelector('span').textContent = value ? 'Back to dial' : 'All skills';
     if (animate) {
@@ -132,8 +134,12 @@ export function initSkills(root, { turn, play, refresh, motion }) {
     });
     tab.addEventListener('pointerleave', () => clearTimeout(preview));
     tab.addEventListener('click', () => {
-      if (overview) showAll(false);
+      const fromList = overview;
+      if (fromList) showAll(false);
       select(i, true);
+      if (fromList && browser.getBoundingClientRect().top < 90) {
+        browser.scrollIntoView({ block: 'start', behavior: motion.reduced || motion.paused ? 'instant' : 'smooth' });
+      }
     });
     tab.addEventListener('focus', () => {
       if (!overview && tab.matches(':focus-visible')) select(i);

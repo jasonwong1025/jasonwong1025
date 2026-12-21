@@ -2207,6 +2207,9 @@ footer > span,
   display: none;
 }
 .skill-switch {
+  flex: none;
+  justify-content: flex-end;
+  min-width: 7.8em;
   min-height: 44px;
   color: var(--gold);
 }
@@ -2282,6 +2285,8 @@ footer > span,
 
 /* The five phases share an engraved scale with the armillary sphere. */
 #skill-browser {
+  scroll-margin-top: 100px;
+  overflow-anchor: none;
   container-type: inline-size;
   min-width: 0;
   position: relative;
@@ -2493,8 +2498,9 @@ footer > span,
 .overview .discipline {
   position: static;
   translate: none;
+  transform: none;
   width: 100%;
-  grid-template-columns: var(--moon) 1fr;
+  grid-template-columns: var(--moon) minmax(0, 1fr);
   gap: 0.24em 5cqi;
   justify-items: start;
   text-align: left;
@@ -2514,6 +2520,7 @@ footer > span,
 }
 .overview small {
   display: block;
+  overflow-wrap: anywhere;
   font-size: clamp(13px, 2.48cqi, 19px);
   color: var(--soft);
 }
@@ -3210,13 +3217,16 @@ dialog button:disabled {
   }
   .skills .section-head {
     flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 12px;
     justify-content: space-between;
     align-items: center;
   }
   .skills .section-head h2 {
-    font-size: min(9.6vw, 60px);
+    font-size: min(8.5vw, 60px);
   }
   .skills .skill-switch {
+    margin-left: auto;
     font-size: 12px;
   }
   .skill-atlas {

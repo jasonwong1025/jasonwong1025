@@ -476,3 +476,12 @@ test('diploma preview, full-size link and résumé use the reviewed redacted sca
     'b06f40d35455823a9a763676cad69eb3eba8881a5d7fdc36dca3134d96f3b605',
   );
 });
+
+test('skill list rows drop dial positioning without scroll transforms on the buttons', () => {
+  const css = read('docs/css/portfolio.css');
+  const list = css.split('.overview .discipline {')[1].split('}')[0];
+  assert.match(list, /position: static/);
+  assert.match(list, /translate: none/);
+  assert.match(list, /transform: none/);
+  assert.doesNotMatch(read('src/chapters.js'), /\.discipline\b/);
+});

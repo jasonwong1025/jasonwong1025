@@ -411,7 +411,7 @@ export function animateChapters() {
       },
     );
     gsap.fromTo(
-      head.children,
+      [...head.children].filter((child) => !child.matches('.skill-switch')),
       { opacity: 0, y: 42, clipPath: 'inset(0% -5% 85% -5%)' },
       {
         opacity: 1,
@@ -432,7 +432,7 @@ export function animateChapters() {
       scrollTrigger: { trigger: story, start: 'top 98%', end: 'top 53%', scrub: 0.28 },
     });
   }
-  for (const row of all('.archive-head, .discipline, .period article, .intro > p')) {
+  for (const row of all('.archive-head, .period article, .intro > p')) {
     gsap.from(row, {
       opacity: 0.22,
       y: 30,
@@ -480,26 +480,23 @@ export function animateChapters() {
     ease: 'power2.out',
     scrollTrigger: { trigger: '.skill-atlas', start: 'top bottom', end: 'top 29%', scrub: 0.42 },
   });
-  const phases = gsap.timeline({
-    scrollTrigger: { trigger: '#skill-browser', start: 'top 94%', end: 'top 56%', scrub: 0.28 },
+  // GSAP folds CSS translate into inline transforms. Animate the artwork only,
+  // so the buttons can drop their dial offset when they become list rows.
+  gsap.from('.phase img', {
+    y: 9,
+    opacity: 0.12,
+    stagger: 0.12,
+    scrollTrigger: { trigger: '#skill-browser', start: 'top 94%', end: 'top 66%', scrub: 0.28 },
   });
-  phases
-    .fromTo(
-      '.skill-dial > svg',
-      { clipPath: 'inset(0 100% 0 0)' },
-      { clipPath: 'inset(0 0% 0 0)', duration: 1, ease: 'power1.inOut' },
-    )
-    .from(
-      '.phase img',
-      {
-        y: 9,
-        opacity: 0.12,
-        stagger: 0.12,
-        duration: 0.56,
-        ease: 'power2.out',
-      },
-      0,
-    );
+  gsap.fromTo(
+    '.skill-dial > svg',
+    { clipPath: 'inset(0 100% 0 0)' },
+    {
+      clipPath: 'inset(0 0% 0 0)',
+      ease: 'power1.inOut',
+      scrollTrigger: { trigger: '#skill-browser', start: 'top 94%', end: 'top 66%', scrub: 0.28 },
+    },
+  );
   for (const period of all('.period')) {
     const reveal = gsap.timeline({
       scrollTrigger: { trigger: period, start: 'top 96%', end: 'top 56%', scrub: 0.4 },
