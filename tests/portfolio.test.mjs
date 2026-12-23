@@ -485,3 +485,27 @@ test('skill list rows drop dial positioning without scroll transforms on the but
   assert.match(list, /transform: none/);
   assert.doesNotMatch(read('src/chapters.js'), /\.discipline\b/);
 });
+
+test('sitemap and canonical URLs agree across all public HTML pages', () => {
+  const origin = 'https://' + read('docs/CNAME').trim();
+  const urls = pages.filter((file) => file !== 'docs/404.html').map((file) => {
+    const url = origin + '/' + (file === 'docs/index.html' ? '' : file.slice(5));
+    const html = read(file);
+    assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map((m) => m[1]), [url]);
+    assert.doesNotMatch(html, /noindex/i);
+    assert.match(html, /rel="icon"[^>]+favicon\.png/);
+    return url;
+  });
+  assert.deepEqual([...read('docs/sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]), urls);
+  assert.ok(read('docs/robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'));
+});
+
+test('homepage structured data identifies the owner and visible professional profiles', () => {
+  const html = read('docs/index.html');
+  const data = JSON.parse(html.split('type="application/ld+json">')[1].split('</script>')[0]);
+  const person = data['@graph'].find((node) => node['@type'] === 'ProfilePage').mainEntity;
+  assert.equal(person['@type'], 'Person');
+  assert.equal(person.name, 'Wong Jia Sen');
+  assert.equal(new Set(person.sameAs).size, 3);
+  for (const url of person.sameAs) assert.ok(html.includes('href="' + url + '"'));
+});

@@ -2,6 +2,8 @@ import { mkdir, readFile, writeFile, readdir, unlink, access } from 'node:fs/pro
 import { projects, categories, selected } from '../content/projects.mjs';
 import { plates } from '../src/constellations.js';
 
+const origin = 'https://jasonwong.top';
+const projectURL = (id) => origin + '/projects/' + id + '.html';
 const escape = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const number = (n) => String(n).padStart(2, '0');
@@ -177,7 +179,13 @@ ${stamp}
   <meta name="theme-color" content="#070e1c"/>
   <title>${title} — Wong Jia Sen</title>
   <meta name="description" content="${escape(p.summary)}"/>
-  <link rel="icon" href="../media/seal.svg"/>
+  <link rel="canonical" href="${projectURL(p.id)}"/>
+  <meta property="og:url" content="${projectURL(p.id)}"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="${title} — Wong Jia Sen"/>
+  <meta property="og:description" content="${escape(p.summary)}"/>
+  <meta property="og:image" content="${origin}/media/${escape(shots[0]?.src || 'social.jpg')}"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="../media/favicon.png"/>
   <link rel="stylesheet" href="../css/portfolio.css"/>
   <link rel="stylesheet" href="../css/project.css"/>
   <script type="module" src="../bundle/project.js"></script>
@@ -259,5 +267,11 @@ export async function renderProjects() {
       await unlink(dir + '/' + file);
   }
   for (const [file, content] of files) await writeFile(dir + '/' + file, content);
+  const urls = [origin + '/', origin + '/resume.html', ...projects.map((p) => projectURL(p.id))];
+  await writeFile('docs/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((url) => '  <url><loc>' + escape(url) + '</loc></url>').join('\n')}
+</urlset>
+`);
   if (source !== updated) await writeFile(path, updated);
 }
