@@ -445,7 +445,7 @@ test('both events have the right local material and the gallery keeps full resol
   assert.equal((muba.match(/class="[^"]*exhibit"/g) || []).length, 3);
   assert.doesNotMatch(html, /\/Users\//);
   assert.doesNotMatch(html.split('<!-- catalog -->')[0], /loading="lazy"/);
-  for (const [tag] of html.matchAll(/<img[^>]*loading="lazy"[^>]*>/g)) assert.match(tag, /alt=""/);
+  for (const [tag] of html.matchAll(/<img[^>]*loading="lazy"[^>]*>/g)) assert.match(tag, /alt="[^"]+"/);
   assert.ok(html.includes('class="original"'));
 });
 
@@ -508,4 +508,19 @@ test('homepage structured data identifies the owner and visible professional pro
   assert.equal(person.name, 'Wong Jia Sen');
   assert.equal(new Set(person.sameAs).size, 3);
   for (const url of person.sameAs) assert.ok(html.includes('href="' + url + '"'));
+});
+
+test('project screenshots carry descriptions and appear in the image sitemap', () => {
+  const sitemap = read('docs/sitemap.xml');
+  for (const project of catalogue) {
+    const page = read('docs/projects/' + project.id + '.html');
+    assert.match(page, /property="og:image:alt" content="[^"]+"/);
+    for (const [img] of page.matchAll(/<img src="\.\.\/media\/(?:events|work)\/[^>]+>/g)) {
+      assert.match(img, /alt="[^"]+"/);
+    }
+    for (const { src } of project.images || []) {
+      if (src.startsWith('work/')) assert.ok(sitemap.includes('/media/' + src + '</image:loc>'));
+    }
+  }
+  assert.doesNotMatch(sitemap, /media\/(education|events)\//);
 });

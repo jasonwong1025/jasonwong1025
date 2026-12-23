@@ -17,8 +17,8 @@ const byID = (id) => projects.find((p) => p.id === id);
 // Keep the original public fragments stable, including when the curation changes.
 const featureID = (p) => (['gammashield', 'quora-chat'].includes(p.id) ? p.id : 'featured-' + p.id);
 const entryID = (p) => (selected.includes(p.id) && featureID(p) === p.id ? 'archive-' + p.id : p.id);
-const image = (shot, prefix = '', lazy = false, decorative = false) =>
-  `<img src="${prefix}media/${shot.src}" width="${shot.width}" height="${shot.height}" alt="${decorative ? '' : escape(shot.alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''}/>`;
+const image = (shot, prefix = '', lazy = false) =>
+  `<img src="${prefix}media/${shot.src}" width="${shot.width}" height="${shot.height}" alt="${escape(shot.alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''}/>`;
 function resources(p, includeDemo = true, detail = false) {
   return [
     p.youtube && (detail
@@ -41,7 +41,7 @@ function feature(p) {
   const award =
     p.id === 'gammashield'
       ? `<a class="record" href="#muba">
-              ${image(p.images[1], '', false, true)}
+              ${image(p.images[1])}
               <span>Third place · AI × Options<small>Meet Team HTL</small></span>${icon('down')}
             </a>`
       : p.id === 'quora-chat'
@@ -88,13 +88,13 @@ function entry(p, i) {
   const playable = p.category === 'minigames' && p.demo && shots.length > 0;
   const cover = playable
     ? `<a class="game-cover" href="${escape(p.demo[1])}" ${outside} aria-label="Play ${escape(p.name)} in a new tab">
-                ${image(shots[0], '', true, true)}
+                ${image(shots[0], '', true)}
                 <span>${escape(p.demo[0])} ${arrow}</span>
               </a>`
     : '';
   const preview =
     shots.length && !playable
-      ? `<span class="proof-strip" aria-hidden="true">${shots.map((shot) => image(shot, '', true, true)).join('')}</span>`
+      ? `<span class="proof-strip" aria-hidden="true">${shots.map((shot) => image(shot, '', true)).join('')}</span>`
       : '';
   return `<details id="${entryID(p)}" name="${p.category}"${i === 0 ? ' open' : ''}>
           <summary><span>${escape(p.name)}</span><small>${escape(p.type)}</small></summary>
@@ -185,6 +185,7 @@ ${stamp}
   <meta property="og:title" content="${title} — Wong Jia Sen"/>
   <meta property="og:description" content="${escape(p.summary)}"/>
   <meta property="og:image" content="${origin}/media/${escape(shots[0]?.src || 'social.jpg')}"/>
+  <meta property="og:image:alt" content="${escape(shots[0]?.alt || 'A brass hourglass above the Kuala Lumpur skyline')}"/>
   <link rel="icon" type="image/png" sizes="192x192" href="../media/favicon.png"/>
   <link rel="stylesheet" href="../css/portfolio.css"/>
   <link rel="stylesheet" href="../css/project.css"/>
@@ -231,7 +232,10 @@ export async function renderProjects() {
   for (const p of projects) {
     if (!/^[a-z0-9-]+$/.test(p.id) || !plates[category(p)?.plate] || !p.notes.length)
       throw Error('Check project metadata: ' + p.id);
-    for (const shot of p.images || []) await access('docs/media/' + shot.src);
+    for (const shot of p.images || []) {
+      if (!shot.alt?.trim()) throw Error('Missing image description: ' + shot.src);
+      await access('docs/media/' + shot.src);
+    }
   }
   const path = 'docs/index.html';
   const source = await readFile(path, 'utf8');
@@ -267,10 +271,23 @@ export async function renderProjects() {
       await unlink(dir + '/' + file);
   }
   for (const [file, content] of files) await writeFile(dir + '/' + file, content);
-  const urls = [origin + '/', origin + '/resume.html', ...projects.map((p) => projectURL(p.id))];
+  const entries = [
+    { url: origin + '/' },
+    { url: origin + '/resume.html' },
+    ...projects.map((p) => ({ url: projectURL(p.id), images: p.images })),
+  ];
+  const sitemap = entries.map(({ url, images = [] }) => {
+    // Submit project screenshots only, leaving personal documents out of the image feed.
+    const lines = ['  <url>', '    <loc>' + escape(url) + '</loc>'];
+    for (const { src } of images) {
+      if (!src.startsWith('work/')) continue;
+      lines.push(`    <image:image><image:loc>${origin}/media/${escape(src)}</image:loc></image:image>`);
+    }
+    return [...lines, '  </url>'].join('\n');
+  });
   await writeFile('docs/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((url) => '  <url><loc>' + escape(url) + '</loc></url>').join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${sitemap.join('\n')}
 </urlset>
 `);
   if (source !== updated) await writeFile(path, updated);
